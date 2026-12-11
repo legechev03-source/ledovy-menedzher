@@ -12885,5 +12885,58 @@ html.tg #x36m>*{max-height:calc(100vh - var(--tgtop,0px) - 16px)!important}
   document.head.appendChild(s);
 })();
 </script>
+<script>window.__YM_ID=115022583;</script>
+<script>
+/* Яндекс Метрика для выложенной игры. Номер счётчика подставляет сборщик из tools/metrika-id.txt. */
+(function(){
+  "use strict";
+  const ID=+window.__YM_ID; if(!ID) return;
+  /* Telegram передаёт имя и номер пользователя в адресе после «#»: в Метрику они попасть не должны */
+  const inTg=/tgWebApp/.test(location.hash+location.search);
+
+  function start(){
+    if(inTg){ try{history.replaceState(history.state,"",location.pathname)}catch(e){return} }
+    let ym=window.__ymMock;
+    if(!ym){
+      ym=window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)}; ym.l=Date.now();
+      const s=document.createElement("script"); s.src="https://mc.yandex.ru/metrika/tag.js?id="+ID;s.async=true; document.head.appendChild(s);
+    }
+    ym(ID,"init",{defer:true,clickmap:false,trackLinks:false,webvisor:false,accurateTrackBounce:true});
+    ym(ID,"hit",location.origin+location.pathname,{referer:""});
+    ym(ID,"params",{where:inTg?"telegram":"browser"});
+    watch(ym); notice();
+  }
+
+  /* две отметки: «начал карьеру» и «доиграл сезон» */
+  function watch(ym){
+    const snap=()=>{try{return S?{me:S.me,season:S.season}:null}catch(e){return null}};
+    let was=snap();
+    const _render=render;
+    render=function(){
+      const r=_render.apply(this,arguments), now=snap();
+      if(now&&!was) ym(ID,"reachGoal","career_start");
+      else if(now&&was&&now.me===was.me&&now.season===was.season+1) ym(ID,"reachGoal","season_done");
+      was=now; return r;
+    };
+  }
+
+  /* один раз предупреждаем игрока */
+  function notice(){
+    const K="ice-ym-ok"; if(localStorage.getItem(K)) return;
+    const d=document.createElement("div"); d.id="ymnote";
+    d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;z-index:60;display:flex;gap:12px;align-items:center;background:#101a30;color:#cfe6ff;border:1px solid #2a4a74;border-radius:12px;padding:10px 12px;font:500 12px/1.4 sans-serif;box-shadow:0 8px 24px #0008";
+    d.innerHTML='<span style="flex:1">Игра считает обезличенную статистику посещений через Яндекс Метрику.</span><button type="button" style="flex:0 0 auto;background:#7fd4ff;color:#04101f;border:0;border-radius:8px;padding:8px 14px;font-weight:700">Понятно</button>';
+    d.querySelector("button").onclick=()=>{localStorage.setItem(K,"1");d.remove()};
+    document.body.appendChild(d);
+  }
+
+  if(!inTg){ start(); return }
+  /* в Telegram ждём, пока его библиотека прочитает адрес, и только потом чистим его */
+  let n=0; const t=setInterval(()=>{
+    if(window.__tgMock||(window.Telegram&&window.Telegram.WebApp)){clearInterval(t);start()}
+    else if(++n>100) clearInterval(t);
+  },300);
+})();
+</script>
 </body>
 </html>
