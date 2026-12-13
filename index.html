@@ -10691,7 +10691,7 @@ html body button.pick>span:first-child{white-space:nowrap;min-width:56px}
 const x28gr=v=>v>=88?"A+":v>=82?"A":v>=78?"A−":v>=74?"B+":v>=70?"B":v>=66?"B−":v>=62?"C+":v>=58?"C":v>=54?"C−":"D";
 const x28col=v=>v>=82?"#31d0aa":v>=72?"#6fb1ff":v>=62?"#aab8d4":"#e0a21a";
 const x28bar=(n,v)=>`<div class="x28at"><span>${n}</span><i><u style="width:${Math.max(4,Math.min(100,v))}%;background:${x28col(v)}"></u></i><b>${v}</b><em>${x28gr(v)}</em></div>`;
-const x28sil=(p,t)=>`<div class="x28ph">${x41face(p,170,t,{bg:true})}<b>${p.num||"—"}</b>${t?`<span class="x28cr">${crest(t,54)}</span>`:""}</div>`;
+const x28sil=(p,t)=>`<div class="x28ph">${x41face(p,170,t,{bg:true})}</div>`; /* номер и герб уже внутри силуэта */
 const _prof28=profile;
 profile=function(){
   const p=info&&byId(everyone(),info); if(!p) return "";
@@ -10709,7 +10709,7 @@ profile=function(){
   const strip=[["№",p.num||"—"],["Амплуа",plab(p)],["Возраст",p.age],["Хват",p.hand==="П"?"правый":"левый"],["Страна",p.nat||"Россия"],["Клуб",where]];
   return `<div class="over x28v" role="dialog" aria-label="Карточка игрока"><div class="x28c" style="--tc:${col}">
    <div class="x28hd"><div class="x28top"><small>РЕЖИМ ФРАНШИЗЫ · КАРТОЧКА ИГРОКА</small><button data-a="close" class="x28x" aria-label="Закрыть">✕</button></div>
-    <div class="x28id">${x28sil(p,t)}<div class="x28nm"><small>${ini}</small><h2>${sn}</h2></div></div>
+    <div class="x28id">${x28sil(p,t)}<div class="x28nm"><small>${ini}</small><h2 style="--len:${Math.max(...sn.split(/[- ]/).map(w=>w.length))}">${sn}</h2></div></div>
     <div class="x28st">${strip.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}</div></div>
    <div class="x28bd">
     <div class="x28col x28big">
@@ -10792,7 +10792,7 @@ function x29hero(p,t){
   const sn=p.n.replace(/^[^ ]+\.\s*/,""), ini=(p.n.match(/^([^ ]+\.)\s/)||[])[1]||"";
   const hp=p.inj?`<span class="x29med r">${x28kit("#e5484d")}${p.injN||"травма"} · ${x25eta(p.inj)}</span>`:p.micro>0?`<span class="x29med y">${x28kit("#f0b429")}микроповреждение</span>`:"";
   const strip=[["№",p.num||"—"],["Амплуа",plab(p)],["Рейтинг",p.ovr],["Возраст",p.age],["Зарплата",p.sal+" млн"],["Срок",p.yrs>0?p.yrs+" г.":"истёк"],["Потенциал",x28gr(p.pot!=null?p.pot:p.ovr)]];
-  return `<div class="x28hd x29hero" style="--tc:${t.col};margin:0 0 12px;border-radius:4px"><div class="x28id">${x28sil(p,t)}<div class="x28nm"><small>${ini}</small><h2>${sn}</h2>${hp}</div><div class="x29ac"><button data-a="info" data-i="${p.id}" class="main">Карточка</button></div></div><div class="x28st">${strip.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}</div></div>`;
+  return `<div class="x28hd x29hero" style="--tc:${t.col};margin:0 0 12px;border-radius:4px"><div class="x28id">${x28sil(p,t)}<div class="x28nm"><small>${ini}</small><h2 style="--len:${Math.max(...sn.split(/[- ]/).map(w=>w.length))}">${sn}</h2>${hp}</div><div class="x29ac"><button data-a="info" data-i="${p.id}" class="main">Карточка</button></div></div><div class="x28st">${strip.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}</div></div>`;
 }
 {
   const vc=VIEWS.contracts;
@@ -10859,6 +10859,10 @@ body:not([data-tab="home"]):not([data-tab="lines"]) .x17ban,body:not([data-tab="
 tr.sel .x29p{color:#38527f}
 html body table tr.sel td button.link,html body table tr.sel td button.link:hover{background:transparent!important;box-shadow:none!important;color:#06142e!important}
 @media(max-width:700px){.x29tb th:nth-child(n+8),.x29tb td:nth-child(n+8){display:none}.x29ban{padding:14px}.x29hero .x28ph{width:84px;height:100px}.x29bt{gap:20px}.x29bt b{font-size:24px}}
+.x28nm{flex:1 1 0;container-type:inline-size}
+.x28nm h2{font-size:min(clamp(40px,8vw,104px),calc(100cqi / (var(--len,8) * .82)))!important}
+.x29hero .x28nm h2{font-size:min(clamp(34px,6vw,72px),calc(100cqi / (var(--len,8) * .82)))!important}
+@media(max-width:700px){.x29hero .x28id{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px}.x29hero .x28ph{grid-row:1/span 2;align-self:end}.x29hero .x28nm{grid-column:2;padding-bottom:8px}.x29hero .x29ac{grid-column:2;margin-left:0;padding-bottom:12px}}
 `;
   document.head.appendChild(s);
 }
