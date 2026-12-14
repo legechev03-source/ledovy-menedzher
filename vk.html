@@ -6764,7 +6764,7 @@ record=function(m){
     const x=pick(m.s.filter(q=>q.t.id!==S.me)||[]); if(x&&!x.t.sc14){
       const p=pick(roster(x.t));
       if(p){
-        const K=pick([["драка в ночном клубе",rnd(2,5),0.6],["положительная допинг-проба",rnd(8,16),2.5],["ДТП с нетрезвым водителем",rnd(4,9),1.2],["публичный скандал с тренером",rnd(2,4),0.3]]);
+        const K=pick([["драка в городе",rnd(2,5),0.6],["положительная допинг-проба",rnd(8,16),2.5],["ДТП по вине игрока",rnd(4,9),1.2],["публичный скандал с тренером",rnd(2,4),0.3]]);
         x.t.sc14={id:p.id,n:p.n,g:K[1],ovr:p.ovr};
         L.sc.unshift({s:S.season,r:S.round,club:x.t.name,n:p.n,k:K[0],g:K[1],fine:K[2],ovr:p.ovr}); if(L.sc.length>20)L.sc.length=20;
         x14n("sc",`${x.t.name}: ${p.n} (${p.ovr}) — ${K[0]}. Дисциплинарный комитет: ${K[1]} матчей без игры, штраф ${K[2]} млн.`);
