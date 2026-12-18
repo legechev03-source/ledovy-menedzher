@@ -536,7 +536,7 @@ function offseason(){
 const expiring=()=>roster(me()).filter(p=>p.yrs<=0);
 let asking=p=>Math.round(salaryFor(p.ovr)*(p.age<30?1.1:.95)*(p.up>0?1+p.up*.04:p.up<0?.9:1))+1;
 function release(p){take(me(),p);p.yrs=1;p.sal=salaryFor(p.ovr);S.fa.push(p)}
-const stat=p=>p.pos==="В"?"реакция "+p.dfn:"бр "+p.sht+" · пас "+p.pas+" · ск "+p.spd+" · обор "+p.dfn;
+const stat=p=>p.pos==="В"?"реакция "+p.dfn:"бр "+p.sht+" · пас "+p.pas+" · кат "+p.spd+" · обор "+p.dfn;
 let card;
 
 function lines(){
@@ -899,7 +899,7 @@ const _offY=offseason;
 offseason=function(){
   const order=table().map(t=>t.id).reverse(), place=seasonResult().place;
   S.report=[];
-  S.acad.forEach(p=>{const was=p.ovr;shift(p,Math.max(0,Math.min(p.pot-p.ovr,rnd(1,4)+(S.acadLv>1?1:0))));p.age++;if(p.ovr>was)S.report.push({n:p.n,was,now:p.ovr,why:"академия"})});
+  S.acad.forEach(p=>{const was=p.ovr;x90apply(p,x90minor(p,"mhl",false));p.age++;if(p.ovr>was)S.report.push({n:p.n,was,now:p.ovr,why:"академия"})});
   S.acad=S.acad.filter(p=>p.age<=21);
   _offY();
   for(let i=0;i<3&&S.acad.length<ACAD_MAX;i++){const y=youngster(0,rnd(46,56)+S.acadLv*2);y.pot=lim(y.pot+S.acadLv*2);delete y.err;delete y.reg;S.acad.push(y)}
@@ -956,7 +956,7 @@ function profile(){
   const p=info&&byId(everyone(),info); if(!p) return "";
   const t=S.teams.find(t=>roster(t).includes(p)), pros=p.reg!==undefined&&S.prospects.includes(p);
   const rows=[["Клуб",t?t.name:S.acad.includes(p)?"МОЛ":(S.farm||[]).includes(p)?"ЕЛЛ-2":pros?REG[p.reg]:"свободный агент"],["Возраст",p.age],["Зарплата",pros?"—":p.sal+" млн ₽ в год"],["Контракт",pros?"—":p.yrs>0?p.yrs+" г.":"истёк"],["Потенциал",pros?range(p)+" (по скаутам)":fogged(p)?"не изучен":ceiling(p).replace("потенциал ","")],["Развитие",pros?"неизвестно":GROW[p.grow]],["Характер",TRAITS[p.trait][0]],
-   ...(p.pos==="В"?[["Реакция",p.dfn],["Скорость",p.spd],["Выносливость",p.sta]]:[["Бросок",p.sht],["Пас",p.pas],["Скорость",p.spd],["Оборона",p.dfn],["Выносливость",p.sta]]),
+   ...(p.pos==="В"?[["Реакция",p.dfn],["Катание",p.spd],["Выносливость",p.sta]]:[["Бросок",p.sht],["Пас",p.pas],["Катание",p.spd],["Оборона",p.dfn],["Выносливость",p.sta]]),
    ["Сезон",p.pos==="В"?`${p.gg||0} матчей, ${pct(p)}% отражённых`:`${p.gp||0} матчей, ${p.g||0} + ${p.a||0}`]];
   return `<div class="over"><div class="card sheet" role="dialog" aria-label="Профиль игрока"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${p.n} · ${p.ovr}</h2><button data-a="close">Закрыть</button></div><table>${rows.map(([n,v])=>`<tr><td class="mute" style="text-align:left">${n}</td><td style="text-align:right">${v}</td></tr>`).join("")}</table></div></div>`;
 }
@@ -1625,7 +1625,7 @@ offseason=function(){
   const graduates=S.acad.filter(p=>p.age>=21&&p.pot>=68), farm=S.farm;
   const order=_offS();
   const grow=p=>{const was=p.ovr, bonus=(p.fg||0)+(p.fa||0)>=30?1:0;
-    shift(p,p.age<=24?Math.max(0,Math.min(p.pot-p.ovr,rnd(1,3)+bonus)):p.age>=32?-rnd(1,2):0);
+    x90apply(p,x90minor(p,"vhl",false));
     p.age++;p.yrs--;p.fg=0;p.fa=0;p.fgp=0;if(p.ovr>was)S.report.push({n:p.n,was,now:p.ovr,why:"игровое время в ЕЛЛ-2"})};
   farm.forEach(grow);
   S.farm=farm.filter(p=>{if(p.yrs>0)return true;if(p.age<=25){p.yrs=2;return true}return false});
@@ -2663,7 +2663,7 @@ power=function(x){
   const k=1+l.reduce((s,p)=>s+starN(p)-3,0)/l.length*.007;
   return {att:r.att*k,def:r.def*k};
 };
-const potLegend=()=>`<details class="card"><summary><b>Памятка: потенциал</b></summary>
+let potLegend=()=>`<details class="card"><summary><b>Памятка: потенциал</b></summary>
   ${[["Франшиза","90 и выше"],["Элита+ / Элита / Элита−","80–89"],["Топ-6 · топ-4 · первый номер","75–79"],["Топ-9 · топ-6 · второй вратарь","69–74"],["Глубина","63–68"],["Фарм","ниже 63"]].map(([n,r])=>`<div class="kv"><span>${n}</span><b>${r}</b></div>`).join("")}
   <p class="mute">Это потолок, до которого игрок может дорасти. Рядом уверенность: точно, высокая, средняя, низкая. Чем игрок моложе, тем меньше уверенности.</p></details>`;
 
@@ -3069,7 +3069,7 @@ face=function(p,col){
 const COACH_ROLES=[["head","Главный тренер","атака и оборона всей команды"],["ass","Ассистент тренера","нападение и молодые"],["help","Помощник тренера","защита и молодые"],["gk","Тренер вратарей","как часто отбивает вратарь"]];
 const HEAD_LV={"Дэвид Симпсон":3,"Владимир Юрьев":4,"Игорь Красильников":4,"Роман Честнов":4,"Олег Ягодин":3,"Владимир Пестов":3,"Антон Трегубов":3,"Сергей Фертиков":3,"Олег Игнатьев":1,"Константин Епифанов":1,"Юрий Ярцев":1,"Антон Державин":1,"Игорь Рачинский":1};
 const coachPay=(role,lv)=>(role==="head"?[8,14,22,32,45]:[3,6,10,16,24])[lv];
-const mkCoach=(role,n,lv,real)=>({n,lv,real:!!real,sal:coachPay(role,lv)});
+const mkCoach=(role,n,lv,real)=>({n,lv,real:!!real,sal:(role==="head"&&real&&typeof X92COACH!=="undefined"&&X92COACH[n])||coachPay(role,lv)});
 const CF=["Андрей","Сергей","Дмитрий","Олег","Игорь","Павел","Роман","Виктор","Максим","Юрий"], CL=["Северов","Савин","Крутиков","Бортников","Заречный","Берестов","Морозцев","Тихонин","Кедров","Гордеев","Стальнов","Бураков"];
 function fakeCoach(role,lv){
   const used=S.coaches?COACH_ROLES.map(([k])=>S.coaches[k]&&S.coaches[k].n).concat((S.coachMarket||[]).map(c=>c.n)):[];
@@ -3098,7 +3098,7 @@ const hireCost=c=>HIRE[c.lv];
 const fireCost=c=>Math.ceil(c.sal/2);
 staffTab=function(){
   const c=S.coaches;
-  return `<div class="card"><h2>Тренерский штаб</h2><p class="mute">Сейчас: атака ${GR[S.staff.att]}, оборона ${GR[S.staff.def]}, вратари ${GR[S.staff.gk]}, развитие ${GR[S.staff.dev]}. Уровни тренеров и зарплаты придуманы игрой, это не оценка живых людей.</p></div>`+
+  return `<div class="card"><h2>Тренерский штаб</h2><p class="mute">Сейчас: атака ${GR[S.staff.att]}, оборона ${GR[S.staff.def]}, вратари ${GR[S.staff.gk]}, развитие ${GR[S.staff.dev]}. Оклады главных тренеров ведущих клубов — оценка по СМИ (точных цифр клубы не публикуют), остальные уровни и зарплаты придуманы игрой.</p></div>`+
   COACH_ROLES.map(([k,title,effect])=>{const cur=c[k], list=S.coachMarket.filter(x=>x.role===k).sort((a,b)=>b.lv-a.lv);
     return `<div class="card"><p class="mute" style="margin:0">${title} · ${effect}</p><h2 style="margin:4px 0">${cur.n}</h2><p>Уровень <b>${GR[cur.lv]}</b> · ${cur.sal} млн в сезон${cur.real?"":' <span class="mute">· вымышленный</span>'}</p>
     <details><summary>Сменить тренера</summary><p class="mute">Неустойка действующему: ${fireCost(cur)} млн.</p>${list.map(x=>{const total=hireCost(x)+fireCost(cur), ok=S.cash>=total;
@@ -3184,7 +3184,7 @@ ceiling=function(p){
   return p.age>=27||p.ovr>=mx?"раскрыт":`потенциал ${Math.max(p.ovr,p.fc??mx)}→${mx}`;
 };
 starN=p=>{const v=p.mx??p.pot??p.ovr;return v>=86?5:v>=80?4:v>=74?3:v>=68?2:1};
-const growCard=p=>`<div class="grow4"><span><small>Сейчас</small><b>${p.ovr}</b></span><span><small>Прогноз</small><b>${Math.max(p.ovr,p.fc??p.ovr)}</b></span><span><small>Максимум</small><b>${Math.max(p.ovr,p.mx??p.ovr)}</b></span><span><small>Шанс на макс.</small><b>${(p.mx??p.ovr)>p.ovr?CHANCE[p.ch||2]:"—"}</b></span></div>`;
+let growCard=p=>`<div class="grow4"><span><small>Сейчас</small><b>${p.ovr}</b></span><span><small>Прогноз</small><b>${Math.max(p.ovr,p.fc??p.ovr)}</b></span><span><small>Максимум</small><b>${Math.max(p.ovr,p.mx??p.ovr)}</b></span><span><small>Шанс на макс.</small><b>${(p.mx??p.ovr)>p.ovr?CHANCE[p.ch||2]:"—"}</b></span></div>`;
 const _profileV=profile;
 profile=function(){
   const h=_profileV(); if(!h) return h;
@@ -3416,7 +3416,7 @@ function swapPreview(a,b){
 function compareCard(){
   const t=me(), a=sel&&byId(roster(t),sel), b=cmp&&byId(roster(t),cmp);
   if(!a) return `<p class="mute">Нажми игрока, потом второго: увидишь сравнение и кнопку замены. Красная подпись: в центре стоит крайний, который так не умеет. Цифра у центра: вбрасывания.</p><button data-a="best">Лучший состав</button>`;
-  const stats=p=>{const q=x63st(p), m=q.pre?" (предсез.)":""; return p.pos==="В"?[["Рейтинг",p.ovr],["Реакция",p.dfn],["Свежесть",100-(p.fat||0)],["Возраст",p.age]].concat(x70gk(p).map(([n,v])=>[n+m,v])):[["Рейтинг",p.ovr],["Бросок",p.sht],["Пас",p.pas],["Скорость",p.spd],["Оборона",p.dfn],["Возраст",p.age],["Матчи"+m,q.gp],["Голы"+m,q.g],["Очки"+m,q.g+q.a]]};
+  const stats=p=>{const q=x63st(p), m=q.pre?" (предсез.)":""; return p.pos==="В"?[["Рейтинг",p.ovr],["Реакция",p.dfn],["Свежесть",100-(p.fat||0)],["Возраст",p.age]].concat(x70gk(p).map(([n,v])=>[n+m,v])):[["Рейтинг",p.ovr],["Бросок",p.sht],["Пас",p.pas],["Катание",p.spd],["Оборона",p.dfn],["Возраст",p.age],["Матчи"+m,q.gp],["Голы"+m,q.g],["Очки"+m,q.g+q.a]]};
   const A=stats(a), B=b&&b.pos===a.pos?stats(b):null;
   return `<div class="card stick"><table class="cmpt"><tr><th></th><th>${a.n}</th>${b?`<th>${b.n}</th>`:""}</tr>${A.map(([n,v],i)=>`<tr><td class="mute">${n}</td><td class="${B&&n!=="Возраст"&&v>B[i][1]?"win":""}">${v}</td>${B?`<td class="${n!=="Возраст"&&B[i][1]>v?"win":""}">${B[i][1]}</td>`:b?"<td></td>":""}</tr>`).join("")}</table>
     ${b?swapPreview(a,b):""}
@@ -9851,7 +9851,7 @@ function mhlYear(){
   S.teams.forEach(t=>{
     if(t.id===S.me||NOMHL.includes(t.name)) return;
     let list=S.mhl[t.id]||[];
-    list.forEach(p=>{p.age++;p.ovr=Math.min(p.pot,p.ovr+rnd(1,4))});
+    list.forEach(p=>{p.age++;x90apply(p,x90minor(p,"mhl",true))});
     list.forEach(r=>r.home=t.id); const up=list.filter(p=>p.age>=19&&p.ovr>=57&&p.pot>=64).sort((a,b)=>b.ovr-a.ovr).slice(0,2);
     up.forEach(r=>{if(roster(t).length<ROSTER_MAX){const p=mhlFull(r);p.age=r.age;p.home=t.id;t.res.push(p)}});
     const gone=list.filter(p=>p.age>20||up.includes(p));
@@ -10760,7 +10760,7 @@ profile=function(){
   const col=t?t.col:"#2f7bff", sn=p.n.replace(/^[^ ]+\.\s*/,""), ini=(p.n.match(/^([^ ]+\.)\s/)||[])[1]||"";
   const role=typeof styleOf==="function"&&!goal?(styleOf(p)==="двусторонний"?"универсал":styleOf(p)):goal?"вратарь":"";
   const pot=p.pot!=null?p.pot:p.ovr, stars=typeof starN==="function"?starN(p):0;
-  const attrs=goal?[["Реакция",p.dfn],["Скорость",p.spd],["Выносливость",p.sta]]:[["Бросок",p.sht],["Пас",p.pas],["Скорость",p.spd],["Оборона",p.dfn],["Выносливость",p.sta]];
+  const attrs=goal?[["Реакция",p.dfn],["Катание",p.spd],["Выносливость",p.sta]]:[["Бросок",p.sht],["Пас",p.pas],["Катание",p.spd],["Оборона",p.dfn],["Выносливость",p.sta]];
   if(!goal&&p.c&&p.fo) attrs.push(["Вбрасывание",p.fo]);
   if(goal) attrs.push(["Отскоки",x75sk(p,"reb")],["Позиция",x75sk(p,"gps")]); else attrs.push(["Силовая игра",x75sk(p,"phy")],["Техника",x75sk(p,"tec")],["Большинство",x75sk(p,"pp")]);
   const mine=t&&t.id===S.me;
@@ -10776,7 +10776,7 @@ profile=function(){
     <div class="x28col x28big">
       <div class="x28k"><small>Общий рейтинг</small><b style="color:${x28col(p.ovr)}">${p.ovr}</b></div>
       <div class="x28k"><small>Роль</small><b class="x28rl">${role||"—"}</b></div>
-      <div class="x28k"><small>Потенциал</small><b>${x28gr(pot)}</b><span class="x28sr" style="font-size:12px;letter-spacing:0">${x73lvl(p)}</span></div>
+      <div class="x28k"><small>Потенциал</small><b>${fogged(p)?"?":x73lvl(p).split(" · ")[0]}</b><span class="x28sr" style="font-size:12px;letter-spacing:0">${fogged(p)?"не изучен":"рост: "+x73lvl(p).split(" · ")[1]+" · "+(sure(p)==="точно"?"точно":"оценка "+sure(p))}</span></div>
     </div>
     <div class="x28col"><div class="x28sh">Навыки</div>${attrs.map(([n,v])=>x28bar(n,v)).join("")}</div>
     <div class="x28col"><div class="x28sh">Здоровье</div>${health}
@@ -10852,7 +10852,7 @@ const x29strip=(items)=>`<div class="x29bt">${items.map(([k,v,c])=>`<div><small>
 function x29hero(p,t){
   const sn=p.n.replace(/^[^ ]+\.\s*/,""), ini=(p.n.match(/^([^ ]+\.)\s/)||[])[1]||"";
   const hp=p.inj?`<span class="x29med r">${x28kit("#e5484d")}${p.injN||"травма"} · ${x25eta(p.inj)}</span>`:p.micro>0?`<span class="x29med y">${x28kit("#f0b429")}микроповреждение</span>`:"";
-  const strip=[["№",p.num||"—"],["Амплуа",plab(p)],["Рейтинг",p.ovr],["Возраст",p.age],["Зарплата",p.sal+" млн"],["Срок",p.yrs>0?p.yrs+" г.":"истёк"],["Потенциал",x28gr(p.pot!=null?p.pot:p.ovr)]];
+  const strip=[["№",p.num||"—"],["Амплуа",plab(p)],["Рейтинг",p.ovr],["Возраст",p.age],["Зарплата",p.sal+" млн"],["Срок",p.yrs>0?p.yrs+" г.":"истёк"]];
   return `<div class="x28hd x29hero" style="--tc:${t.col};margin:0 0 12px;border-radius:4px"><div class="x28id">${x28sil(p,t)}<div class="x28nm"><small>${ini}</small><h2 style="--len:${Math.max(...sn.split(/[- ]/).map(w=>w.length))}">${sn}</h2>${hp}</div><div class="x29ac"><button data-a="info" data-i="${p.id}" class="main">Карточка</button></div></div><div class="x28st">${strip.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}</div></div>`;
 }
 {
@@ -11074,11 +11074,12 @@ function x33fix(){
   if(typeof everyone!=="function"||!S) return;
   const all=everyone();
   all.forEach(p=>{if(p.n&&/Амосов/.test(p.n)&&p.pos==="Н"&&p.age>=20&&!p.x33c){p.c=true;p.x33c=1;if(p.fo!==undefined)p.fo=Math.max(p.fo,60)}});
+  const gl=all.find(p=>/^М\.\s?Салтыков$/.test(p.n||""));
   const ml=all.find(p=>/^М\.\s?Бойд$/.test(p.n||""));
   if(ml){
     ml.c=true;
     const top=Math.max(0,...all.filter(p=>p!==ml&&p.c&&p.fo).map(p=>p.fo));
-    ml.fo=Math.min(94,Math.max(ml.fo||0,top+3,80));
+    ml.fo=85;
   }
 }
 const _x33e=ensureUI;
@@ -13249,7 +13250,11 @@ const x73minor=p=>p.pos==="В"?`${p.fgp||0} м`:`${p.fgp||0} м · ${p.fg||0}+${
 
 function x73potKey(p){ return fogged(p)?-1:(p.mx??p.pot??p.ovr) }
 function x73row(p,line,acts){
-  return `<div class="x73r ${p.inj&&!p.nt?"hurt":""}"><button class="link x73n" data-a="info" data-i="${p.id}">${p.n}</button><span class="x73pos">${plab(p)}</span><span>${p.age}</span><b>${ovrText(p)}</b><span class="x73pot">${fogged(p)?"?":x73lvl(p)+"<small>"+sure(p)+"</small>"}</span><span class="x73st">${line}${x73state(p)?"<br>"+x73state(p):""}</span><span class="x73sal">${p.sal||0} млн<small>${p.yrs||1} г.</small></span><span class="x73ac">${acts}</span></div>`;
+  return `<div class="x73r ${p.inj&&!p.nt?"hurt":""}"><button class="link x73n" data-a="info" data-i="${p.id}">${p.n}</button><span class="x73pos">${plab(p)}</span><span>${p.age}</span><b>${ovrText(p)}</b><span class="x73pot">${fogged(p)?"?":x73lvl(p)}</span><span class="x73st">${line}${x73state(p)?"<br>"+x73state(p):""}</span><span class="x73sal">${x73pay(p)}</span><span class="x73ac">${acts}</span></div>`;
+}
+function x73pay(p){
+  try{ if((S.acad||[]).includes(p)) return mhlSal(p)+" млн<small>по сезону</small>"; if((S.farm||[]).includes(p)) return vhlSal(p)+" млн<small>"+(p.yrs||1)+" г.</small>" }catch(e){}
+  return (p.sal||0)+" млн<small>"+(p.yrs||1)+" г.</small>";
 }
 const x73head=(last)=>`<div class="x73r x73h"><span>Игрок</span><span>Поз</span><span>Лет</span><span>Рт</span><span>Потенциал</span><span>Матчи</span><span>Оклад</span><span>${last||""}</span></div>`;
 const x73groups=(list,row,last)=>[["В","Вратари"],["З","Защитники"],["Н","Нападающие"]].map(([k,n])=>{const l=list.filter(p=>k==="Н"?p.pos!=="В"&&p.pos!=="З":p.pos===k).sort((a,b)=>b.ovr-a.ovr); return `<div class="card x73sec"><h3>${n} <span class="mute">${l.length}</span></h3>${l.length?x73head(last)+l.map(row).join(""):'<p class="mute">Никого.</p>'}</div>`}).join("");
@@ -13339,7 +13344,7 @@ document.addEventListener("click",e=>{
 },true);
 
 const x73card=p=>{
-  return `<div class="x73ctr"><span><small>Тип контракта</small><b>${TYPES[typeOf(p)][0]}</b></span><span><small>Если в ЕЛЛ-2</small><b>${farmSal(p)} млн</b></span><span><small>Оклад</small><b>${p.sal||0} млн × ${Math.max(1,p.yrs||1)} г.</b></span><span><small>Потенциал</small><b>${fogged(p)?"?":x73lvl(p)+" · "+sure(p)}</b></span>${p.home!==undefined&&S.teams[p.home]?`<span><small>Воспитанник</small><b>${S.teams[p.home].name}</b></span>`:""}</div>`+(roster(me()).includes(p)&&!S.phase?`<div class="x76sale"><small>Продажа (рынок около ${Math.round(x6price(p))} млн):</small>${X76ASK.map((a,i)=>`<button data-a="x76sell" data-i="${p.id}:${i}" class="${S.sale76?.[p.id]===i?"on":""}">${a[1]}</button>`).join("")}${S.sale76?.[p.id]!==undefined?`<button data-a="x76sell" data-i="${p.id}:x">Снять</button>`:""}</div>`:"");
+  return `<div class="x73ctr"><span><small>Тип контракта</small><b>${TYPES[typeOf(p)][0]}</b></span><span><small>Если в ЕЛЛ-2</small><b>${farmSal(p)} млн</b></span><span><small>Оклад</small><b>${p.sal||0} млн × ${Math.max(1,p.yrs||1)} г.</b></span>${p.home!==undefined&&S.teams[p.home]?`<span><small>Воспитанник</small><b>${S.teams[p.home].name}</b></span>`:""}</div>`+(roster(me()).includes(p)&&!S.phase?`<div class="x76sale"><small>Продажа (рынок около ${Math.round(x6price(p))} млн):</small>${X76ASK.map((a,i)=>`<button data-a="x76sell" data-i="${p.id}:${i}" class="${S.sale76?.[p.id]===i?"on":""}">${a[1]}</button>`).join("")}${S.sale76?.[p.id]!==undefined?`<button data-a="x76sell" data-i="${p.id}:x">Снять</button>`:""}</div>`:"");
 };
 function x73post(){
   if(!app||!S||!S.teams) return;
@@ -13373,6 +13378,7 @@ render=function(){
 .x73r.x73h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding-top:2px}
 .x73r:nth-child(even),.x73f:nth-child(even){background:rgba(120,170,255,.05)}
 .x73r.hurt{background:rgba(229,72,77,.14)}
+.x73n,.x73n:hover{text-decoration:none!important}.x73r{grid-template-columns:minmax(150px,1.7fr) 64px 38px 48px minmax(120px,1.1fr) minmax(90px,.9fr) 84px 250px!important;font-size:15px!important;padding:9px 6px!important;gap:10px!important}.x73r.x73h{font-size:12px!important}.x73ac{justify-content:flex-start!important}.x73ac button{font-size:13px!important}.x73sec>.x73r{min-width:860px}.x73pot{font-weight:600}
 .x73n{text-align:left;font-weight:700;padding:0;margin:0;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .x73pos{white-space:nowrap;color:var(--blue);font-weight:700}
 .x73pot,.x73sal{display:flex;flex-direction:column;line-height:1.25}.x73pot small,.x73sal small{color:var(--mute);font-size:11px}
@@ -13900,7 +13906,7 @@ function x78callup(){
 }
 function x78farmYear(t){
   const l=x78vf(t), lv=t.ec.lv.farm+t.ec.lv.acad*.5;
-  l.forEach(p=>{ p.age++; p.g=0; p.a=0; p.gp=0; p.gg=0; p.gw=0; p.sa=0; p.gaa=0; p.so=0; p.pim=0; delete p.po; if(p.age<=23&&p.ovr<p.pot) shift(p,Math.min(p.pot-p.ovr,rnd(0,2)+(R()<lv*.2?1:0))); else if(p.age>=32) shift(p,-rnd(0,2)) });
+  l.forEach(p=>{ p.age++; p.g=0; p.a=0; p.gp=0; p.gg=0; p.gw=0; p.sa=0; p.gaa=0; p.so=0; p.pim=0; delete p.po; x90apply(p,x90minor(p,"vhl",true,lv)) });
   for(let i=l.length-1;i>=0;i--){ const p=l[i]; if(p.age>33||(p.age>=26&&p.ovr<59)) l.splice(i,1) }
   l.sort((a,b)=>b.ovr-a.ovr);
   if(l.length>22) l.length=22;
@@ -14376,7 +14382,7 @@ advancePO=function(){
 function x82push(o){ if(!S) return; S.bigQ??=[]; S.bigQ.push(o); if(S.bigQ.length>8) S.bigQ.shift() }
 function x82dlg(){
   const q=S&&S.bigQ&&S.bigQ[0]; if(!q) return "";
-  return `<div class="x82m"><div class="card x82c ${q.k||""}"><small>${q.kick||"Важно"}</small><h2>${q.t}</h2>${q.b.map(x=>`<p>${x}</p>`).join("")}<div class="x82b">${(q.opts||[]).map(o=>`<button data-a="x82opt" data-i="${o[1]}">${o[0]}</button>`).join("")}${q.go?`<button data-a="x82go" data-i="${q.go}">${q.gon||"Открыть"}</button>`:""}${q.opts?"":`<button data-a="x82ok" class="main">Понятно</button>`}</div>${S.bigQ.length>1?`<small>Ещё событий: ${S.bigQ.length-1}</small>`:""}</div></div>`;
+  return `<div class="x82m"><div class="card x82c ${q.k||""}"><small>${q.kick||"Важно"}</small>${x94ban(q)}<h2>${q.t}</h2>${q.b.map(x=>`<p>${x}</p>`).join("")}<div class="x82b">${(q.opts||[]).map(o=>`<button data-a="x82opt" data-i="${o[1]}">${o[0]}</button>`).join("")}${q.go?`<button data-a="x82go" data-i="${q.go}">${q.gon||"Открыть"}</button>`:""}${q.opts?"":`<button data-a="x82ok" class="main">Понятно</button>`}</div>${S.bigQ.length>1?`<small>Ещё событий: ${S.bigQ.length-1}</small>`:""}</div></div>`;
 }
 function x82after(wasPO,ser0,open0,mail0,round0,st0,ch0){
   if(!S||!S.teams) return;
@@ -14387,13 +14393,13 @@ function x82after(wasPO,ser0,open0,mail0,round0,st0,ch0){
     if(mine) b.push(`Ты в плей-офф. 1/8 финала против ${opp(mine)}, серия до четырёх побед, первый матч ${mine.a===me_?"дома":"на выезде"}.`,"Первый раунд внутри конференций, со второго пары по общей таблице: лучший посев играет с худшим.");
     else b.push("В плей-офф ты не попал. Сезон для тебя закончен, дальше идут итоги и межсезонье.");
     b.push(x82injLine());
-    x82push({kick:"Конец регулярки",t:mine?"Плей-офф начинается":"Плей-офф без тебя",b,go:"table",gon:"Сетка плей-офф",k:mine?"":"bad"});
+    x82push({kick:"Конец регулярки",t:mine?"Плей-офф начинается":"Плей-офф без тебя",b,go:"table",gon:"Сетка плей-офф",k:mine?"":"bad",vs:mine?[mine.a,mine.b]:null});
   }else if(wasPO&&ser0&&open0&&over(ser0)){
     const won=winner(ser0)===me_, w=ser0.a===me_?ser0.wa:ser0.wb, l=ser0.a===me_?ser0.wb:ser0.wa, rd=X6ROUNDS[st0]||"плей-офф";
-    if(S.po.champ===me_) x82push({kick:"Финал",t:"Чемпионы!",b:[`Серия выиграна ${w}:${l}, ты взял Кубок ${S.season} года.`,"Игроки и владелец это запомнят. Награды и итоги сезона ждут после плей-офф."],go:"table",gon:"Сетка",k:"gold"});
+    if(S.po.champ===me_) x82push({kick:"Финал",t:"Чемпионы!",b:[`Серия выиграна ${w}:${l}, ты взял Кубок ${S.season} года.`,"Игроки и владелец это запомнят. Награды и итоги сезона ждут после плей-офф."],go:"table",gon:"Сетка",k:"gold",champ:me_});
     else if(won){
       const nx=S.po.series.find(s=>s.a===me_||s.b===me_);
-      x82push({kick:rd,t:"Серия выиграна",b:[`${w}:${l} против ${opp(ser0)}.`].concat(nx?[`Дальше: ${X6ROUNDS[S.po.stage]}, соперник ${opp(nx)}. Пары определены по общей таблице.`]:[]),go:"table",gon:"Сетка"});
+      x82push({kick:rd,t:"Серия выиграна",b:[`${w}:${l} против ${opp(ser0)}.`].concat(nx?[`Дальше: ${X6ROUNDS[S.po.stage]}, соперник ${opp(nx)}. Пары определены по общей таблице.`]:[]),go:"table",gon:"Сетка",vs:nx?[nx.a,nx.b]:null});
     }else x82push({kick:rd,t:S.po.champ!==null?"Финал проигран":"Ты вылетел",b:[`${w}:${l} в серии с ${opp(ser0)}.`,S.po.champ!==null?"Серебро: до Кубка не хватило одной серии.":"Сезон закончен. Итоги и перерыв впереди."],k:"bad"});
   }
   if(wasPO&&S.po&&S.po.champ!==null&&ch0===null&&S.po.champ!==me_){
@@ -14602,10 +14608,11 @@ function x83cup(){
   const sides=Object.entries(x83pool()).map(([n,l])=>[n,x83side(l)]).filter(x=>x[1]).sort((a,b)=>b[1].str-a[1].str).slice(0,4);
   if(sides.length<4) return null;
   const pois=l=>{let k=0,L=Math.exp(-l),x=1;do{k++;x*=R()}while(x>L);return k-1};
-  const game=(A,B)=>{const dx=A[1].str-B[1].str; let a=pois(2.8*Math.exp(Math.max(-30,Math.min(30,dx))/30)), b=pois(2.8*Math.exp(-Math.max(-30,Math.min(30,dx))/30)), ot=false; if(a===b){ot=true; if(R()<.5+dx/150) a++; else b++} return {a:A[0],b:B[0],sa:a,sb:b,ot,w:a>b?A:B,l:a>b?B:A}};
+  const sc=(Q,k)=>{ const w=Q[1].list.map(x=>x.p.pos==="В"?0:Math.pow(x.p.ovr/70,6)*(x.p.pos==="З"?.35:1)), tot=w.reduce((s,v)=>s+v,0), out={}; for(let j=0;j<k;j++){ let r=R()*tot,i=0; while(i<w.length-1&&r>w[i]){r-=w[i];i++} const x=Q[1].list[i], nm=x.p.n+(x.t===S.me?" ★":""); out[nm]=(out[nm]||0)+1 } return Object.entries(out).map(([n,c])=>c>1?n+" ×"+c:n) };
+  const game=(A,B)=>{const dx=A[1].str-B[1].str; let a=pois(2.8*Math.exp(Math.max(-30,Math.min(30,dx))/30)), b=pois(2.8*Math.exp(-Math.max(-30,Math.min(30,dx))/30)), ot=false; if(a===b){ot=true; if(R()<.5+dx/150) a++; else b++} return {a:A[0],b:B[0],sa:a,sb:b,ot,ga:sc(A,a),gb:sc(B,b),w:a>b?A:B,l:a>b?B:A}};
   const s1=game(sides[0],sides[3]), s2=game(sides[1],sides[2]), fin=game(s1.w,s2.w), br=game(s1.l,s2.l);
   const mine=[]; sides.forEach(([n,s])=>s.list.forEach(x=>{ if(x.t===S.me) mine.push({id:x.p.id,n:x.p.n,c:n}) }));
-  const g=q=>({a:q.a,b:q.b,sa:q.sa,sb:q.sb,ot:q.ot});
+  const g=q=>({a:q.a,b:q.b,sa:q.sa,sb:q.sb,ot:q.ot,ga:q.ga,gb:q.gb});
   return {y:S.season,semi:[g(s1),g(s2)],fin:g(fin),bronze:g(br),champ:fin.w[0],second:fin.l[0],third:br.w[0],mine};
 }
 function x83invite(){
@@ -14625,7 +14632,7 @@ function x83cupRun(){
   const win=c.mine.filter(m=>m.c===c.champ);
   win.forEach(m=>{const p=byId(roster(me()),m.id); if(p) mood(p,4)});
   const q=c.fin;
-  x82push({kick:"Кубок вызова",t:x83flag(c.champ)+" "+c.champ+" выиграла турнир",b:["Финал: "+x83flag(q.a)+" "+q.a+" "+q.sa+":"+q.sb+" "+x83flag(q.b)+" "+q.b+(q.ot?" (в овертайме)":"")+".","Бронза: "+x83flag(c.third)+" "+c.third+".",c.mine.length?"Из твоего клуба в сборных играли: "+c.mine.map(m=>x83flag(m.c)+" "+m.n).join(", ")+".":"Из твоего клуба в турнире никто не играл."],go:"nt82",gon:"Сборная"});
+  x82push({kick:"Кубок вызова",t:x83flag(c.champ)+" "+c.champ+" выиграла турнир",b:["Финал: "+x83flag(q.a)+" "+q.a+" "+q.sa+":"+q.sb+" "+x83flag(q.b)+" "+q.b+(q.ot?" (в овертайме)":"")+".",(q.ga?"Голы: "+x83flag(q.a)+" "+(q.ga.join(", ")||"—")+" · "+x83flag(q.b)+" "+(q.gb.join(", ")||"—")+(c.mine.length?" (★ — твой игрок)":"")+".":""),"Бронза: "+x83flag(c.third)+" "+c.third+".",c.mine.length?"Из твоего клуба в сборных играли: "+c.mine.map(m=>x83flag(m.c)+" "+m.n).join(", ")+".":"Из твоего клуба в турнире никто не играл."],go:"nt82",gon:"Сборная"});
 }
 { const _f=finishRound; finishRound=function(){
     const wasPO=!!S.po, round0=S.round, r=_f.apply(this,arguments);
@@ -14637,7 +14644,7 @@ VIEWS.nt82=function(){
   const last=cups[0], gm=q=>x83flag(q.a)+" "+q.a+" <b>"+q.sa+":"+q.sb+"</b> "+x83flag(q.b)+" "+q.b+(q.ot?" <small>ОТ</small>":"");
   let h="<div class='card'><h2>Сборная</h2><p class='mute'>В сезоне две паузы для сборных: после 24-го и 50-го матча. Вызванные игроки пропускают два матча (четыре дня), у них растёт шанс развития и чуть выше настроение, есть небольшой риск травмы. Россия просит игроков через главную, остальные страны берут своих сами. После 50-го матча четыре сильнейшие страны ЕЛЛ играют «Кубок вызова».</p>"+(r?"<p><b>Сейчас сборная просит игроков:</b> выбери их на главной.</p>":"")+"</div>";
   h+="<div class='card'><h2>Твои игроки в сборных</h2>"+(mine.length?mine.map(p=>"<div class='x76r'><span><b>"+x83flag(p.nat)+" "+p.n+"</b><small>"+p.pos+" · "+p.nat+" · рейтинг "+p.ovr+(p.inj?" · травма":"")+"</small></span><span class='x76b'><button data-a='info' data-i='"+p.id+"'>Карточка</button></span></div>").join(""):"<p class='mute'>Пока никто не дотягивает до уровня сборной (от 74).</p>")+"</div>";
-  h+="<div class='card'><h2>Кубок вызова</h2>"+(last?"<p><b>"+last.y+": чемпион "+x83flag(last.champ)+" "+last.champ+"</b></p><p>Полуфиналы: "+last.semi.map(gm).join(" · ")+"</p><p>Финал: "+gm(last.fin)+"</p><p>Матч за третье место: "+gm(last.bronze)+"</p>"+(last.mine.length?"<p class='mute'>Твои игроки: "+last.mine.map(m=>x83flag(m.c)+" "+m.n).join(", ")+"</p>":"")+(cups.length>1?"<table class='ros'><tr><th>Сезон</th><th>Чемпион</th><th>Финалист</th><th>Бронза</th></tr>"+cups.slice(1).map(c=>"<tr><td>"+c.y+"</td><td>"+x83flag(c.champ)+" "+c.champ+"</td><td>"+x83flag(c.second)+" "+c.second+"</td><td>"+x83flag(c.third)+" "+c.third+"</td></tr>").join("")+"</table>":""):"<p class='mute'>Первый турнир пройдёт после 50-го матча.</p>")+"</div>";
+  h+="<div class='card'><h2>Кубок вызова</h2>"+(last?"<p><b>"+last.y+": чемпион "+x83flag(last.champ)+" "+last.champ+"</b></p><p>Полуфиналы: "+last.semi.map(gm).join(" · ")+"</p><p>Финал: "+gm(last.fin)+"</p>"+(last.fin.ga?"<p class='mute'>Голы: "+x83flag(last.fin.a)+" "+(last.fin.ga.join(", ")||"—")+" · "+x83flag(last.fin.b)+" "+(last.fin.gb.join(", ")||"—")+"</p>":"")+"<p>Матч за третье место: "+gm(last.bronze)+"</p>"+(last.mine.length?"<p class='mute'>Твои игроки: "+last.mine.map(m=>x83flag(m.c)+" "+m.n).join(", ")+"</p>":"")+(cups.length>1?"<table class='ros'><tr><th>Сезон</th><th>Чемпион</th><th>Финалист</th><th>Бронза</th></tr>"+cups.slice(1).map(c=>"<tr><td>"+c.y+"</td><td>"+x83flag(c.champ)+" "+c.champ+"</td><td>"+x83flag(c.second)+" "+c.second+"</td><td>"+x83flag(c.third)+" "+c.third+"</td></tr>").join("")+"</table>":""):"<p class='mute'>Первый турнир пройдёт после 50-го матча.</p>")+"</div>";
   return h;
 };
 const X83SK={neg:["Переговоры","−3% к цене найма тренера за уровень; с 2-го уровня в разговорах есть подсказка, с 4-го точная; с 3-го разговоры дают больше опыта; с 5-го тренеров увольняешь на 10% дешевле"],eco:["Экономика","+0,15 млн ₽ с каждого домашнего матча за уровень; с 3-го уровня расторжение контрактов игроков на 10% дешевле"],biz:["Бизнес","Спонсорские ужины приносят на 12% больше за уровень"]};
@@ -14778,7 +14785,7 @@ STORY.scandal={pick:()=>pick(roster(me()).filter(p=>p.ovr>=64&&!p.inj)),
 let D83=null;
 function x83start(kind,ref){
   const B=X83B[kind], keys=Object.keys(B.topics).filter(k=>S.room!==false||k!=="locker").sort(()=>R()-.5).slice(0,3);
-  const who=kind==="coach"?ref.n:kind==="club"?S.teams[ref].name:kind==="grad"?ref.n:kind==="owner"?"Владелец клуба":kind==="captain"?((byId(roster(me()),S.capt)||{}).n||"Капитан"):kind==="fans"?"Лидер болельщиков":(kind==="pl"||kind==="hurt"||kind==="vet"||kind==="kid"||kind==="up"||kind==="imp")?ref.n:kind==="spon"?"Представитель спонсора":kind==="press"?"Журналист":(S.coaches&&S.coaches.ass?S.coaches.ass.n:"Ассистент");
+  const who=kind==="coach"?ref.n:kind==="club"?S.teams[ref].name:kind==="grad"?ref.n:kind==="owner"?"Владелец клуба":kind==="captain"?((byId(roster(me()),S.capt)||{}).n||"Капитан"):kind==="fans"?"Лидер болельщиков":(kind==="pl"||kind==="hurt"||kind==="vet"||kind==="kid"||kind==="up"||kind==="imp")?ref.n:kind==="spon"?"Представитель спонсора":kind==="press"||kind==="derby"||kind==="refs"?"Журналист":kind==="staffc"?((S.coaches&&S.coaches.head&&S.coaches.head.n)||"Главный тренер"):kind==="ret"?ref.n:(S.coaches&&S.coaches.ass?S.coaches.ass.n:"Ассистент");
   const h=x83h(who), pref=h%3, second=(pref+1+((h>>3)%2))%3;
   D83={kind,ref,who,title:B.title,keys,i:0,pref,second,score:0,log:[],end:false,res:null,q:null};
   x83ask();
@@ -14832,6 +14839,21 @@ function x83finish(){
   }else if(d.kind==="spon"){
     fan(v>0?2:v<0?-1:0); owner(v>0?2:v<0?-1:0);
     res.lines.push(v>0?"Спонсор доволен: доверие владельца и трибун растёт, разговор о продлении будет мягче.":v<0?"Спонсор остался недоволен и вспомнит об этом при продлении.":"Спонсор выслушал и пока ничего не обещал.");
+  }else if(d.kind==="derby"){
+    roster(me()).forEach(p=>mood(p,v>0?4:v<0?-2:1)); fan(v>0?2:v<0?-1:0);
+    res.lines.push(v>0?"Команда настроена на матч, трибуны заведены: перед дерби в раздевалке подъём.":v<0?"Разговор вышел неудачным: перед дерби в команде нервозность, болельщики недовольны тоном.":"Тон разговора нейтральный: перед дерби всё спокойно.");
+  }else if(d.kind==="staffc"){
+    roster(me()).forEach(p=>mood(p,v>0?3:v<0?-3:1));
+    res.lines.push(v>0?"Вы с тренером договорились: он остаётся в деле, в раздевалке спокойнее.":v<0?"Тренер остался недоволен и затаил обиду. Команда это чувствует.":"Разговор вышел ровным: тренер продолжает работать, вопрос не снят.");
+  }else if(d.kind==="refs"){
+    if(v>0){ fan(2); owner(1); roster(me()).forEach(p=>mood(p,2)); res.lines.push("Позиция клуба понятна и выдержана: болельщики и владелец это оценили, команда успокоилась.") }
+    else if(v<0){ const f=3; if(S.cash>=f) book("other",-f,"Штраф лиги за критику судей"); fan(-1); res.lines.push("Лига оштрафовала клуб на "+f+" млн за слова о судействе. Болельщики недовольны.") }
+    else { fan(1); res.lines.push("Шум стих сам: лига пока ничего не предпринимает.") }
+  }else if(d.kind==="ret"){
+    const p=d.ref;
+    if(v>0){ fan(1); res.lines.push("Игрок говорит, что хочет вернуться и готов обсуждать контракт. Болельщикам понравится."); res.items.push([p.id,"свободный агент: "+p.n+" · "+p.ovr+" · "+p.age+" лет"]) }
+    else if(v<0){ fan(-1); res.lines.push("Разговор не склеился: игрок недоволен тоном и может обсудить это в интервью.") }
+    else { res.lines.push("Игрок выслушал и пока думает: он остаётся свободным агентом."); res.items.push([p.id,"свободный агент: "+p.n+" · "+p.ovr+" · "+p.age+" лет"]) }
   }else if(d.kind==="press"){
     fan(v>0?2:v<0?-2:0); owner(v>0?1:v<0?-1:0);
     res.lines.push(v>0?"Пресса осталась довольна: тон заметок мягкий.":v<0?"Пресса недовольна, в заметках будет резко.":"Ответы приняты спокойно, заголовки нейтральные.");
@@ -14923,6 +14945,392 @@ VIEWS.mgr83=function(){
 if(S){ensure();ensureYouth();ensureUI();ensureCareer();save()}
 render();
 try{X57.boot()}catch(e){}
+
+/* Потенциал = ступень из 15: класс (0 Франшиза … 4 Глубина) × уровень (0 высокий, 1 средний, 2 низкий).
+   Уровень задаёт скорость роста, класс и уровень вместе — потолок рейтинга. Рейтинг считается произведением коэффициентов:
+   возраст × уровень × тяга к потолку × форма × минуты × лига × (здоровье), плюс бонус академии; спад считается отдельно. */
+const X90C=[[99,93,90],[93,90,87],[90,86,82],[85,80,76],[78,74,70]];
+const X90N=["Франшиза","Элита","Топ-6","Топ-9","Глубина"], X90G=["Франшиза","Элита","Первый номер","Запасной","Запасной"], X90L=["высокий","средний","низкий"];
+function x90init(p){
+  if(p.tier!==undefined&&p.lvl!==undefined) return p;
+  const mature=p.age>=26, v=mature?p.ovr+(p.age<=28?4:2):(p.mx??p.pot??p.ovr);
+  const tier=v>=91?0:v>=86?1:v>=80?2:v>=74?3:4;
+  let lvl;
+  if(!mature&&p.ch>=1&&p.ch<=3) lvl=3-p.ch;
+  else{ let bd=99; lvl=1; for(let l=0;l<3;l++){ const d=Math.abs(X90C[tier][l]-v); if(d<bd){bd=d;lvl=l} } }
+  p.tier=tier; p.lvl=lvl; p.t0=tier; p.up90=0; p.dn90=0;
+  p.cap90=Math.max(X90C[tier][lvl], mature?p.ovr:(p.mx??0));
+  return p;
+}
+const x90cap=p=>(x90init(p),p.cap90??X90C[p.tier][p.lvl]);
+function x90apply(p,d){ if(!d) return; if(p.spd!==undefined) shift(p,d); else p.ovr=lim(p.ovr+d) }
+function x90core(p,c){
+  x90init(p);
+  const age=p.age, lv=p.lvl, ceil=x90cap(p), notes=c.notes||[], perf=c.perf, share=c.share;
+  let base=age<=19?4:age<=23?3.2:age<=27?1.3:age<=31?.7:0;
+  if(p.grow==="early") base*=age<=23?1.15:.85; else if(p.grow==="late") base*=age<=23?.85:1.2;
+  if(age<=19&&p.ovr<70) base*=1.15;
+  const mult=[1.2,1,.75][lv], room=ceil-p.ovr, pull=room>0?Math.min(1.35,room/9):0;
+  const F=perf==null?.7:cl(1+.35*perf,.3,1.7);
+  const M=share<.2?0:Math.min(1,share*1.25);
+  let L=1;
+  if(age<=23){ L=c.lg==="khl"?(c.line===0?.5:c.line<=2?1.35:c.line===3?1:.8):c.lg==="mhl"?.85:1 }
+  let g=base*mult*pull*F*M*L;
+  if(c.acad&&age<=23) g+=Math.min(2,c.acad)*cl(F-.5,0,1);
+  if(g>0&&p.ovr>=88) g*=p.ovr>=92?.4:.6;
+  if(g>0) g=Math.min(g,p.ovr>=92?1.6:6.5);
+  let dec=0;
+  if(age>=30){
+    dec=age<=31?-.6:age<=33?-1.2:age<=35?-2.2:-3.2;
+    if(perf!=null){ if(perf>.7) dec*=.2; else if(perf<-.5) dec*=1.8 }
+    else if(c.lg==="khl"&&share<.2&&p.ovr>=80) dec-=.7+R()*.8;
+    if(age>=34&&dec>-2&&!(perf!=null&&perf>1.2)) dec=-2;
+    if(age>=33&&perf!=null&&perf<-1.5&&p.ovr>=85){ dec-=3+R()*3; notes.push("провальный сезон звезды") }
+  }
+  if(age<=29&&c.lg==="khl"&&share<.2){ p.nm90=(p.nm90||0)+1; if(p.nm90>=3&&p.ovr>=60){ dec-=1; notes.push("несколько сезонов без матчей") } } else p.nm90=0;
+  let inj=0;
+  if(c.h>.5){ const k=Math.min(1,(c.h-.5)/.5); g*=1-.7*k; if((p.t90||0)<.3) inj=-(1+R()*3)*k; notes.push("травма на большую часть сезона") }
+  let d=g+dec+inj+R()*.6-.3;
+  d=Math.floor(d+R());
+  if(p.ovr+d>ceil&&d>0) d=Math.max(0,ceil-p.ovr);
+  d=cl(d,-7,6);
+  if(perf!=null||c.lg!=="khl"){ p.t90=Math.round(((p.t90||0)*.5+(perf==null?0:perf)*.5)*100)/100 }
+  const need=p.tier<=1?1:p.tier===2?2:p.tier===3?3:4, roleLow=!c.ai&&c.lg==="khl"&&age>=21&&c.line>need&&c.line<=4&&share>=.25;
+  const vbad=!c.ai&&age>=21&&(c.lg==="khl"||c.lg==="vhl")&&share<.2&&p.tier<=2;
+  const vbadM=!c.ai&&c.lg==="mhl"&&share<.2&&age<=21;
+  const bad=roleLow||(perf!=null&&perf<-.4)||vbad||vbadM, vbad2=vbad||vbadM||(perf!=null&&perf<-1.2);
+  p.dn90=bad?(p.dn90||0)+1:0;
+  const good=perf!=null&&perf>.8&&share>=.6&&!roleLow;
+  if(good) p.up90=(p.up90||0)+1; else if(bad) p.up90=0;
+  let s=p.tier*3+p.lvl, s0=s;
+  if(p.dn90>=2){ s+=vbad2?2:1; p.dn90=0; p.up90=0 }
+  else if(p.up90>=3){ s-=1; p.up90=0 }
+  const t0=p.t0??p.tier, sMin=(t0===4?2:Math.max(0,t0-1))*3; s=cl(s,sMin,14);
+  if(s!==s0){ p.tier=Math.floor(s/3); p.lvl=s%3; p.cap90=Math.max(X90C[p.tier][p.lvl], s<s0?0:ceil); if(s<s0) p.cap90=X90C[p.tier][p.lvl]; notes.push(s<s0?"ступень потенциала снизилась: "+x73lvl(p):"ступень потенциала выросла: "+x73lvl(p)) }
+  return d;
+}
+function x90after(p){
+  x90init(p); const cap=x90cap(p);
+  if(p.age>=31){ p.mx=p.fc=p.pot=p.ovr; p.ch=0; return }
+  p.mx=Math.max(p.ovr,cap); p.fc=Math.max(p.ovr,Math.round(p.ovr+(p.mx-p.ovr)*(p.age<=21?.7:p.age<=24?.6:p.age<=27?.4:.15)));
+  p.pot=p.mx; p.ch=3-p.lvl;
+}
+const x90perfK=(p,t,gp,games)=>{
+  if(gp<15) return null;
+  if(p.pos==="В") return cl((2.9-t.ga/games)*2.2,-2,2);
+  const expect=Math.max(.05,(p.ovr-52)*(p.pos==="З"?.012:.022));
+  return cl(((p.g+p.a)/gp-expect)*(p.pos==="З"?4:3),-2,2);
+};
+develop=function(p,t){
+  gift(p); x90init(p);
+  const games=Math.max(t.gp,1), gp=p.gp||0, share=Math.min(1,gp/games), perf=x90perfK(p,t,gp,games), notes=[];
+  let line=0;
+  try{ if(p.pos==="В"){ const i=t.g.indexOf(p); line=i===0?1:i>0?2:0 } else { const arr=p.pos==="З"?t.d:t.f, i=arr.indexOf(p); line=i<0?0:p.pos==="З"?Math.floor(i/2)+1:Math.floor(i/3)+1 } }catch(e){}
+  let acad=0; try{ acad=t.id===S.me?Math.min(2,(S.acadLv||0)*.5):t.ec&&t.ec.lv?Math.min(2,(t.ec.lv.acad+t.ec.lv.farm)*.25):0 }catch(e){}
+  const was=p.ovr, h=(p.mi||0)/games;
+  p.h=[p.ovr,...(p.h||[])].slice(0,2);
+  if(perf!=null){ if(perf>.7) notes.push("отличная статистика"); if(perf<-.7) notes.push("слабая статистика") } else if(share<.2) notes.push(p.age<=23?"почти не играл":"мало играл");
+  if(line&&line<=2&&p.age<=23) notes.push("играл в первых звеньях");
+  const d=x90core(p,{lg:"khl",perf,share,line,h,acad,notes});
+  x90apply(p,d); p.up=p.ovr-was; p.mi=0;
+  try{ if(p.xp26){ if(R()<Math.min(.6,p.xp26*.25)) shift(p,1); p.xp26=0 } }catch(e){}
+  x90after(p);
+  if(t.id===S.me&&p.ovr!==was) S.report.push({n:p.n,was,now:p.ovr,why:notes.join(", ")||(p.ovr>was?"растёт по возрасту":"возраст")});
+};
+function x90minor(p,lg,ai,lvb){
+  x90init(p);
+  const games=lg==="mhl"?54:58, gp=p.fgp||0, share=ai?.8:Math.min(1,gp/games);
+  let perf=null;
+  if(ai) perf=(R()-.5)*1.2;
+  else if(gp>=15&&p.pos!=="В"){ const pts=(p.fg||0)+(p.fa||0), expect=Math.max(.04,(p.ovr-45)*(lg==="mhl"?.03:.02)); perf=cl((pts/gp-expect)*3.2,-2,2) }
+  let acad=0; try{ acad=ai?Math.min(2,(lvb||0)*.5):lg==="mhl"?Math.min(2,(S.acadLv||0)*.5):Math.min(1.5,(S.farmLv||0)*.5) }catch(e){}
+  const notes=[]; p.age--; const d=x90core(p,{lg,perf,share,line:0,h:0,acad,ai,notes}); p.age++;
+  x90after(p); return d;
+}
+{ const _fr=finishRound; finishRound=function(){ const r=_fr.apply(this,arguments); try{ S.teams.forEach(t=>roster(t).forEach(p=>{ if(p.inj>0) p.mi=(p.mi||0)+1 })) }catch(e){} return r } }
+youthGrowth=function(){};
+x73lvl=function(p){
+  x90init(p); const g=p.pos==="В";
+  return (g?X90G:X90N)[p.tier]+" · "+X90L[p.lvl];
+};
+growCard=p=>'<div class="grow4"><span><small>Сейчас</small><b>'+p.ovr+'</b></span><span><small>Прогноз</small><b>'+Math.max(p.ovr,p.fc??p.ovr)+'</b></span><span><small>Максимум</small><b>'+Math.max(p.ovr,p.mx??p.ovr)+'</b></span><span><small>Потенциал</small><b>'+x73lvl(p)+'</b></span></div>';
+potLegend=()=>'<details class="card"><summary><b>Памятка: потенциал</b></summary>'+[["Франшиза","Игрок поколения: потолок 90–99"],["Элита","Звезда: потолок 87–93"],["Топ-6","Первое-второе звено: потолок 82–90"],["Топ-9","Третье звено: потолок 76–85"],["Глубина","Запасной и четвёртое звено: потолок до 78"]].map(([n,r])=>'<div class="kv"><span>'+n+'</span><b>'+r+'</b></div>').join("")+'<p class="mute">Слово после точки: «высокий», «средний» или «низкий». Это скорость роста рейтинга. Потенциал не равен рейтингу сейчас: парень из МОЛ может быть Франшизой с рейтингом 55. Ступень меняется редко: после двух слабых сезонов подряд она падает, после трёх сезонов игры выше ожиданий растёт.</p></details>';
+
+
+{ const _rr=render; render=function(){ try{ if(S&&S.teams&&S.acad&&S.farm) x76home() }catch(e){} return _rr.apply(this,arguments) } }
+
+{ const st=document.createElement("style"); st.id="x91css"; st.textContent=".brs{position:relative}.x91pips{display:flex;gap:3px;margin:0 4px}.x91pips i{width:7px;height:7px;border-radius:50%;border:1px solid #7dd3fc88;background:transparent;display:block}.x91pips i.on{background:#7dd3fc;border-color:#7dd3fc}.x91pips i.fresh{animation:x91pop .5s cubic-bezier(.2,1.6,.4,1) both}.brt.win .x91pips i{border-color:#06112a66}.brt.win .x91pips i.on{background:#06112a;border-color:#06112a}.brt.out{opacity:.5;filter:grayscale(.65)}.brt.out>span{text-decoration:line-through;text-decoration-color:#ff5d6c99}.brs.x85new .brt.out{animation:x91out .8s ease-out .4s both}.brc+.brc>.brs:before{content:'';position:absolute;left:-14px;top:50%;width:14px;border-top:2px solid #ffffff26}.brs.x91done:after{content:'';position:absolute;right:-14px;top:50%;width:14px;border-top:2px solid #7dd3fc;transform-origin:left;animation:x91line .5s ease-out .5s both}.brc:last-child>.brs.x91done:after{display:none}.brs.x91done.my:after{border-top-color:#f0b429;box-shadow:0 0 8px #f0b429aa}@keyframes x91pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.6)}100%{transform:scale(1);opacity:1}}@keyframes x91out{from{opacity:1;filter:none}to{opacity:.5;filter:grayscale(.65)}}@keyframes x91line{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media(prefers-reduced-motion:reduce){.x91pips i.fresh,.brs.x85new .brt.out,.brs.x91done:after{animation:none!important}}"; document.head.appendChild(st);
+  const seen=new Map();
+  const _r=render; render=function(){ const r=_r.apply(this,arguments);
+    try{ const cols=document.querySelectorAll(".br .brc");
+      if(!cols.length) seen.clear();
+      const warm=seen.size>0;
+      cols.forEach((c,ci)=>c.querySelectorAll(".brs:not(.x37e)").forEach((s,si)=>{
+        if(s.querySelector(".x91pips")) return;
+        s.querySelectorAll(".brt").forEach((t,ti)=>{ const b=t.querySelector("b"); if(!b) return;
+          const n=Math.min(4,parseInt(b.textContent)||0), k=ci+"/"+si+"/"+ti, was=seen.get(k)||0;
+          const p=document.createElement("span"); p.className="x91pips"; p.style.flex="none";
+          for(let j=0;j<4;j++){ const i=document.createElement("i"); if(j<n){ i.className="on"+(j>=was&&warm?" fresh":""); if(j>=was) i.style.animationDelay=((j-was)*.15)+"s" } p.appendChild(i) }
+          t.insertBefore(p,b); seen.set(k,n) });
+        if(s.querySelector(".brt.win")) s.classList.add("x91done") }));
+    }catch(e){}
+    return r };
+}
+const X92T={inf:["Безлимитный владелец","Дефицит всегда закрывает владелец, денег хватает на всё. Зато спрос жёсткий: владелец хочет кубок и сравнивает результат с силой состава."],self:["Клуб сам себя кормит","Выручка покрывает расходы. Владелец почти не доплачивает, но и лишнего не даст."],sub:["Клуб на взносах владельца","Своей выручки мало, разницу закрывает владелец, пока ты ему нравишься. Лишний убыток сверх взноса уходит в долг."]};
+const X92SH={arena:["Арена и содержание",.30],logi:["Перелёты и содержание команды",.22],school:["Школа и фарм",.28],mkt:["Маркетинг и реклама",.20]};
+const X92M=[.7,1,1.35], X92LV=["Урезать","Обычно","Усилить"];
+const X92EF={arena:"Болельщики сильнее любят клуб при высоком уровне, при урезании остывают.",logi:"Настроение команды: усталость от дороги и быта.",school:"Скорость роста молодых до 23 лет.",mkt:"Доход от рекламы: плюс-минус 7%."};
+const x92m=v=>Math.abs(v)>=1000?(v/1000).toFixed(1).replace(".",",")+" млрд":Math.round(v)+" млн";
+const x92sg=v=>(v>0?"+":v<0?"−":"")+x92m(Math.abs(v));
+function x92prof(t){
+  const a=typeof X92P!=="undefined"&&X92P[t.name];
+  if(a) return {k:a[0],rev:a[1],sub:a[2],exp:a[3]};
+  const r=Math.max(0,Math.min(21,rank(t.id)));
+  return r<3?{k:"self",rev:4200-r*400,sub:300,exp:4300-r*400}:r<9?{k:"self",rev:2600-r*60,sub:400,exp:3000-r*80}:{k:"sub",rev:900-r*20,sub:1900-r*35,exp:2800-r*55};
+}
+function x92gm(t){ const P=x92prof(t); return {sal:Math.round(Math.min(75,Math.max(12,P.exp/105))),years:P.k==="sub"?2:3} }
+const x92goal=k=>k==="inf"?"Только золото, но оценка идёт от силы состава: сильнейшие команды обязаны доходить до полуфинала, середняки до четвертьфинала. Один провал — разбор, два подряд — увольнение.":k==="self"?"Плей-офф и борьба за верхнюю часть таблицы. Полуфинал считается успехом.":"Попасть в плей-офф и не уйти в долги. Первый раунд — нормальный результат.";
+const x92s=()=>(S.e92??={y:{},h:[],lv:{arena:1,logi:1,school:1,mkt:1,ads:0},subMul:1,n:0,plan:null,yr:[],last:""});
+function x92book(k,v){ S.books[k]??=0; book(k,v) }
+function x92plan(){
+  const s=x92s(); if(s.plan&&s.plan.season===S.season&&(s.plan.v===2||(S.round||0)>=5)) return s.plan;
+  const t=me(), P=x92prof(t), pay=payroll(t);
+  let R0=830; try{ R0=Math.round(attendance()*PRICE[S.price]/1e6*34*x77tk()+(S.sponsor||0)*68+70) }catch(e){}
+  const hcx=(S.coaches&&S.coaches.head&&S.coaches.head.real)?Math.max(0,S.coaches.head.sal-coachPay("head",S.coaches.head.lv)):0;
+  const ex=Math.max(0,P.exp-pay-243-hcx);
+  const comm=P.k==="inf"?ex:Math.max(0,P.rev+(P.k==="self"?P.sub:0)-R0);
+  const gap=ex-comm+(pay+243-R0);
+  const tm=Math.min(1.2,Math.max(.5,.5+(S.trust??60)/100));
+  const sub=P.k==="inf"?Math.max(0,gap):Math.min(Math.max(0,gap),Math.max(P.sub*s.subMul*tm,gap*.85*Math.min(1,tm)));
+  s.plan={season:S.season,v:2,ex,comm,sub,k:P.k,R0,cash0:S.cash+(S.fund||0),tm};
+  s.y={}; s.h=[]; s.n=0; s.last=""; s.pv=null;
+  return s.plan;
+}
+const x92cost=k=>{ const p=x92plan(), s=x92s(); return Math.round(p.ex*X92SH[k][1]*X92M[s.lv[k]]) };
+const x92ads=()=>x92s().lv.ads*25;
+const x92comm=()=>{ const p=x92plan(), s=x92s(); return p.comm*(1+(s.lv.mkt-1)*.07)+x92ads()*.5 };
+const x92total=()=>Object.keys(X92SH).reduce((a,k)=>a+x92cost(k),0)+x92ads();
+function x92round(){
+  if(S.po||!S.mgr) return;
+  const s=x92s(), p=x92plan(), key=S.season+":"+S.round; if(s.last===key) return; s.last=key;
+  const n=68, y=s.y, add=(k,v)=>{ y[k]=(y[k]||0)+v };
+  const comm=x92comm()/n, sub=p.sub/n;
+  x92book("sponsors",comm); add("comm",comm);
+  if(sub){ x92book("owner",sub); add("sub",sub) }
+  Object.keys(X92SH).forEach(k=>{ const c=x92cost(k)/n; x92book("staff",-c); add(k,c) });
+  const a=x92ads()/n; if(a){ x92book("staff",-a); add("ads",a) }
+  s.n++;
+  if(p.k==="inf"&&S.cash<0){ const d=-S.cash; x92book("owner",d); add("sub",d) }
+  if(S.round%17===0){ const lv=s.lv; if(lv.logi!==1) team(lv.logi===2?1:-1); if(lv.arena!==1) fan(lv.arena===2?.3:-.3) }
+  if(S.round%34===0&&s.lv.ads===2) team(1);
+  const B=S.books, pv=s.pv||{}, dl=k=>{ const c=B[k]||0, p=pv[k]??0; return (p===0||(c*p>0&&Math.abs(c)>=Math.abs(p)))?c-p:c }, di=dl('tickets')+dl('sponsors')+dl('merch')+dl('owner'), de=-(dl('salaries')+dl('staff')), dother=dl('other');
+  s.pv=Object.assign({},B); const last=s.h.length?s.h[s.h.length-1]:[0,0];
+  s.h.push([Math.round(last[0]+di+Math.max(0,dother)),Math.round(last[1]+de-Math.min(0,dother)),Math.round((last[2]??last[0])+di-dl('owner')+Math.max(0,dother))]);
+}
+{ const _f=finishRound; finishRound=function(){ const r=_f.apply(this,arguments); try{ x92round() }catch(e){console.error("x92 round",e)} return r } }
+function x92reach(){
+  const po=S.po; if(!po) return -1; const h=po.hist||[], skip=Math.max(0,(po.stage||0)-h.length); let r=-1;
+  h.forEach((ser,i)=>{ if(ser&&ser.some(x=>x.a===S.me||x.b===S.me)) r=skip+i });
+  if((po.series||[]).some(x=>x.a===S.me||x.b===S.me)) r=Math.max(r,po.stage||0);
+  if(po.champ===S.me) r=4;
+  return r;
+}
+{ const _o=offseason; offseason=function(){
+    let reach=-1, fails0=S.fails||0, trust0=S.trust, k="sub", exp0=0;
+    try{
+      const s=x92s(), p=x92plan(), t=me(); k=p.k; reach=x92reach(); { const rk=rank(S.me); exp0=rk<=1?2:rk<=5?1:rk<=11?0:-1 }
+      let place=11; try{ place=seasonResult().place }catch(e){}
+      const league=Math.round(60+Math.max(0,22-place)*6.5);
+      x92book("sponsors",league); s.y.league=league;
+      const prem=[0,0,20,40,70,100][reach+1]||0;
+      if(prem){ x92book("staff",-prem); s.y.prem=prem; team(1) }
+      S.news.unshift(`Выплата лиги: +${league} млн.`+(prem?` Премии игрокам за плей-офф: ${prem} млн (вне потолка).`:""));
+      if(S.cash<0){
+        const need=-S.cash, cap=Math.max(0,x92prof(t).sub*s.subMul*p.tm-p.sub), cover=k==="inf"?need:Math.min(need,cap);
+        if(cover>0){ x92book("owner",cover); s.y.sub=(s.y.sub||0)+cover; S.news.unshift(`Владелец закрыл дефицит: +${Math.round(cover)} млн.`) }
+      }
+      const net=Math.round(S.cash+(S.fund||0)-p.cash0);
+      if(k==="sub"&&net>150){ s.subMul=Math.max(.55,s.subMul-.12); S.news.unshift("Клуб стал выгоднее: владелец сократил взнос на следующий сезон.") }
+      else if(k==="sub"&&net<-100) s.subMul=Math.min(1.15,s.subMul+.05);
+      s.yr.unshift({season:S.season,net,comm:Math.round(s.y.comm||0),sub:Math.round(s.y.sub||0),reach,league});
+      if(s.yr.length>8) s.yr.pop();
+    }catch(e){ console.error("x92 pre",e) }
+    const r=_o.apply(this,arguments);
+    try{
+      const diff=reach-exp0, w=diff>=2?12:diff===1?6:diff===0?0:diff===-1?-8:diff===-2?-16:-30;
+      if(k==="inf"){ S.trust=Math.max(0,Math.min(100,(trust0??60)+w)); S.fails=diff>=0?0:diff<=-2?fails0+1:fails0 }
+      else S.trust=Math.max(0,Math.min(100,S.trust+w*.4));
+      S.news.unshift(diff>=1?"Владелец доволен результатом сезона.":diff===0?"Владелец: результат по ожиданиям.":diff===-1?"Владелец: ждали большего, разбор по итогам сезона.":"Владелец недоволен: провал относительно ожиданий.");
+      if(S.e92){ S.e92.plan=null }
+    }catch(e){ console.error("x92 post",e) }
+    return r;
+  } }
+{ const _c=x90core; x90core=function(p,c){ try{ if(c&&!c.ai&&S&&S.e92){ const d=(S.e92.lv.school-1)*.8; if(d) c=Object.assign({},c,{acad:(c.acad||0)+d}) } }catch(e){} return _c.call(this,p,c) } }
+{ const _y=x78year; x78year=function(){ const keep={}; try{ S.teams.forEach(t=>{ if(t.id!==S.me&&t.ec&&x92prof(t).k==="inf") keep[t.id]=t.ec.owner }) }catch(e){} const r=_y.apply(this,arguments); try{ Object.keys(keep).forEach(id=>{ const e=S.teams[id].ec; e.owner=Math.max(e.owner,keep[id]); if(e.cash<0) e.cash=50 }) }catch(e){} return r } }
+{ const _e=ensure; ensure=function(){ const r=_e.apply(this,arguments); try{ if(S&&S.mgr&&!S.mgr.g92){ S.mgr.g92=1; if(!(S.mgr.history||[]).length&&(S.round||0)===0){ const g=x92gm(me()); S.mgr.sal=g.sal; S.mgr.years=g.years } } }catch(e){} return r } }
+{ const _m=makeOffers; makeOffers=function(){ const r=_m.apply(this,arguments); try{ (S.offers&&S.offers.list||[]).forEach(o=>{ const g=x92gm(S.teams[o.team]); o.sal=Math.round(g.sal*(.85+(S.mgr.rep||40)/300)); if(!o.stay) o.years=Math.min(o.years,g.years+1) }) }catch(e){} return r } }
+function x92chart(h){
+  if(h.length<2) return "";
+  const W=300,H=90,mx=Math.max(1,...h.map(a=>Math.max(a[0],a[1]))), pt=(j,v,i)=>(i/(h.length-1)*W).toFixed(1)+","+(H-4-(v[j]??v[0])/mx*(H-8)).toFixed(1);
+  const line=(j,c,w,d)=>'<polyline points="'+h.map((v,i)=>pt(j,v,i)).join(" ")+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(d?' stroke-dasharray="4 3"':'')+' vector-effect="non-scaling-stroke"/>';
+  const L=h[h.length-1], own=L[2]??L[0];
+  const grid=[.25,.5,.75].map(f=>'<line x1="0" x2="'+W+'" y1="'+(H-4-f*(H-8)).toFixed(1)+'" y2="'+(H-4-f*(H-8)).toFixed(1)+'" stroke="rgba(150,190,255,.12)" vector-effect="non-scaling-stroke"/>').join("");
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="width:100%;height:96px;display:block;margin-top:8px">'+grid+line(1,"#ff6b6b",2)+line(0,"#6fb5ff",1.5,1)+line(2,"#5be39b",2.2)+'</svg>'
+   +'<small class="mute">Шкала: до '+x92m(mx)+'. <span style="color:#5be39b">●</span> свои доходы: <b>'+x92m(own)+'</b> · <span style="color:#6fb5ff">●</span> с взносом владельца: <b>'+x92m(L[0])+'</b> · <span style="color:#ff6b6b">●</span> расходы: <b>'+x92m(L[1])+'</b>. Свои доходы ниже расходов на <b>'+x92m(Math.max(0,L[1]-own))+'</b>, эту разницу закрывает владелец.</small>';
+}
+function x92card(){
+  const s=x92s(), p=x92plan(), t=me(), P=x92prof(t), T=X92T[P.k], pay=payroll(t), g=x92gm(t);
+  let lg=0; try{ lg=60+Math.max(0,22-(rank(S.me)+1))*6.5 }catch(e){}
+  const fc=Math.round(p.R0-pay-243+x92comm()+p.sub-x92total()+lg);
+  const y=s.y, mxv=Math.max(1,...Object.values(y).map(v=>Math.abs(v||0))), bar=(v,c)=>`<i><u style="width:${Math.min(100,Math.abs(v||0)/mxv*100)}%;background:${c}"></u></i>`, rowI=(n,v)=>`<div class="x77bar"><span>${n}</span>${bar(v,'var(--good)')}<b style="color:var(--good)">${x92sg(v||0)}</b></div>`, rowE=(n,v)=>`<div class="x77bar"><span>${n}</span>${bar(v,'var(--red)')}<b style="color:var(--red)">${x92sg(-(v||0))}</b></div>`;
+  const sl=Object.keys(X92SH).map(k=>`<div class="x76r"><span><b>${X92SH[k][0]}</b><small>${X92EF[k]} Сейчас ${x92m(x92cost(k))} за сезон.</small></span><span class="x76b">${X92LV.map((n,i)=>x77btn("x92lv",k+":"+i,n,s.lv[k]===i?"on":"")).join("")}</span></div>`).join("");
+  const ads=`<div class="x76r"><span><b>Рекламные контракты игроков</b><small>Платишь звёздам сверх потолка зарплат (до 50 млн на команду). Часть вернётся рекламой, игроки довольнее.</small></span><span class="x76b">${["Нет","25 млн","50 млн"].map((n,i)=>x77btn("x92lv","ads:"+i,n,s.lv.ads===i?"on":"")).join("")}</span></div>`;
+  const hist=s.yr.slice(0,4).map(r=>`<small class="mute">Сезон ${r.season}: итог ${x92sg(r.net)}, владелец доплатил ${x92m(r.sub)}, выплата лиги ${r.league} млн</small>`).join("<br>");
+  return `<div class="card x77money"><h2>Деньги клуба: статьи и рычаги</h2>
+  <p><b>${T[0]}.</b> <span class="mute">${T[1]}</span></p>
+  <div class="x77big"><span><small>Бюджет клуба (оценка)</small><b>${x92m(P.exp)}</b></span><span><small>Взнос владельца в этом сезоне</small><b>${x92m(p.sub)}</b></span><span><small>Прогноз итога сезона (с выплатой лиги)</small><b style="color:${fc>=0?"var(--good)":"var(--red)"}">${x92sg(fc)}</b></span></div>
+  <p class="mute" style="margin-top:6px">Контракт менеджера: ${S.mgr?S.mgr.sal:g.sal} млн в год, ещё ${S.mgr?S.mgr.years:g.years} г. Цель владельца: ${x92goal(P.k)}</p>
+  <h3 style="margin:10px 0 2px">Пока в этом сезоне</h3>${rowI("Реклама и коммерция клуба",y.comm)}${rowI("Взнос владельца",y.sub)}${rowI("Выплата лиги",y.league)}${rowE("Арена и содержание",y.arena)}${rowE("Перелёты и содержание команды",y.logi)}${rowE("Школа и фарм",y.school)}${rowE("Маркетинг и реклама",y.mkt)}${rowE("Рекламные контракты игроков",y.ads)}${rowE("Премии за плей-офф (вне потолка)",y.prem)}
+  ${x92chart(s.h)}
+  <h3 style="margin:12px 0 2px">Где крутить</h3><p class="mute">Режешь расходы — экономишь деньги, но платишь болельщиками, настроением и ростом молодых. Усиливаешь — наоборот.</p>${sl}${ads}${hist?"<p>"+hist+"</p>":""}</div>`;
+}
+{ const _v=VIEWS.biz; VIEWS.biz=function(){ let c=""; try{ c=x92card() }catch(e){ console.error("x92 card",e) } return c+_v.apply(this,arguments) } }
+{ const _c=managerClick; managerClick=function(a,i,d){
+    if(a==="x92lv"){ const [k,v]=String(i).split(":"), s=x92s(); if(k in s.lv) s.lv[k]=+v; save(); render(); return true }
+    return _c.apply(this,arguments) } }
+{ const _w=wizard; wizard=function(){
+    let h=_w.apply(this,arguments);
+    try{
+      if(WZ.step===2){
+        const was=S; S={teams:preTeams};
+        try{
+          const t=preTeams[WZ.club], P=x92prof(t), g=x92gm(t), T=X92T[P.k];
+          const block=`${label("Деньги и контракт")}${kv("Тип клуба",T[0])}${kv("Бюджет клуба (оценка)",x92m(P.exp))}${kv("Контракт менеджера",g.sal+" млн в год, "+g.years+" г.")}<p class="mute" style="margin:4px 0 8px">${T[1]} Цель: ${x92goal(P.k)}</p>`;
+          h=h.replace("<details>",block+"<details>");
+          h=h.replace(/(data-g="club" data-i="(\d+)"[^>]*>)([^<]*?)(<\/button>)/g,(m,a,i,txt,z)=>{ const gg=x92gm(preTeams[+i]); return a+txt+" · "+gg.sal+" млн"+z });
+        } finally { S=was }
+      }
+    }catch(e){ console.error("x92 wiz",e) }
+    return h } }
+
+
+const x92aicap=t=>{ const P=x92prof(t); if(P.k==="inf") return CAP; const f=x78floor(); return Math.round(f+(CAP-f)*Math.pow(Math.max(0,Math.min(1,(P.exp-1500)/4500)),.6)) };
+{ const _b=x78bud; x78bud=function(t){
+    const b=_b.apply(this,arguments);
+    try{ if(CAP>9999||!t||t.id===S.me||!t.ec) return b;
+      const P=x92prof(t); if(P.k==="inf") return CAP;
+      const e=t.ec; e.p0??=Math.round(payroll(t));
+      return Math.max(x78floor()+20,Math.min(b,Math.max(x92aicap(t),Math.min(CAP,e.p0+20))));
+    }catch(e){ return b } } }
+{ const _i=x78init; x78init=function(t){ const r=_i.apply(this,arguments); try{ if(t.ec) t.ec.p0=Math.round(payroll(t)) }catch(e){} return r } }
+{ const _r=x78round; x78round=function(){ const r=_r.apply(this,arguments); try{ if(!S.po&&!S.phase) x78ai().forEach(t=>{ if(t.ec&&t.ec.cash<0&&x92prof(t).k==="inf") t.ec.cash=0 }) }catch(e){} return r } }
+{ const _y=x78year; x78year=function(places,champ){
+    try{ x78ai().forEach(t=>{ if(!t.ec) return; const pl=(places&&places[t.id])||11, v=Math.round(60+Math.max(0,22-pl)*6.5); t.ec.cash+=v; t.ec.y.sponsors=(t.ec.y.sponsors||0)+v }) }catch(e){}
+    const r=_y.apply(this,arguments);
+    try{ x78ai().forEach(t=>{ const e=t.ec; if(!e) return; const P=x92prof(t); if(P.k==="sub") e.owner=Math.max(e.owner,Math.round(P.sub*.22*.85)) }) }catch(e){}
+    return r } }
+{ const _p=x78page; x78page=function(t){ let h=_p.apply(this,arguments);
+    try{ const P=x92prof(t), T=X92T[P.k], kv=(n,v)=>'<div class="kv"><span>'+n+'</span><b>'+v+'</b></div>';
+      h=h.replace("<h2>Деньги и развитие</h2>","<h2>Деньги и развитие</h2>"+kv("Тип клуба",T[0])+kv("Бюджет клуба (оценка)",x92m(P.exp))+kv("Генменеджер: оклад (оценка)",x92gm(t).sal+" млн ₽ в год, контракт "+x92gm(t).years+" г.")+(t.id===S.me?"":kv("Потолок бюджета на зарплаты",x78bud(t)+" млн")));
+    }catch(e){} return h } }
+
+{ const _mv=moveTo; moveTo=function(){ const r=_mv.apply(this,arguments); try{ delete S.e92 }catch(e){} return r } }
+
+{ const st=document.createElement("style"); st.id="x92fit"; st.textContent=".x77money .x77bar{grid-template-columns:130px 1fr 98px}.x77money .x77bar>b{white-space:nowrap;text-align:right}@media(min-width:900px){.x77money svg[preserveAspectRatio]{height:150px!important}}@media(max-width:900px){.x77money .x76r>.x76b{flex:0 0 100%;display:flex;gap:6px}.x77money .x76r>.x76b>button{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}}"; document.head.appendChild(st) }
+
+function x93rus(){
+  if(!S) return;
+  const set=a=>{ if(Array.isArray(a)) a.forEach(p=>{ if(p&&p.n&&p.nat!=="Россия") p.nat="Россия" }) };
+  set(S.farm); set(S.acad); set(S.prospects);
+  Object.values(S.vf||{}).forEach(set); Object.values(S.mhl||{}).forEach(set);
+  if(Array.isArray(S.fa)) S.fa.forEach(p=>{ if(p&&p.n&&!p.nat) p.nat="Россия" });
+}
+{ const _r=render; render=function(){ try{ x93rus() }catch(e){} return _r.apply(this,arguments) } }
+
+function x94ban(q){
+  try{
+    if(q.champ!==undefined&&q.champ!==null){ const t=S.teams[q.champ]; return '<div class="x94cup"><span>🏆</span>'+crest(t,96)+'</div>' }
+    if(q.vs&&q.vs.length===2){ const a=S.teams[q.vs[0]], b=S.teams[q.vs[1]]; return '<div class="x94vs"><div class="x94l">'+crest(a,84)+'<b>'+abbr(a)+'</b></div><span>VS</span><div class="x94r">'+crest(b,84)+'<b>'+abbr(b)+'</b></div></div>' }
+  }catch(e){}
+  return "";
+}
+{ const st=document.createElement("style"); st.id="x94css"; st.textContent=".x94vs{display:flex;align-items:center;justify-content:center;gap:20px;margin:8px 0 10px}.x94vs>div{display:flex;flex-direction:column;align-items:center;gap:4px;animation:x94l .75s cubic-bezier(.2,.9,.2,1) both}.x94vs>div.x94r{animation-name:x94r}.x94vs>span{font-family:'Ice Head',sans-serif;font-style:italic;font-weight:600;font-size:28px;color:#f0b429;text-shadow:0 0 14px #f0b429aa;animation:x94v .9s cubic-bezier(.2,1.6,.4,1) .35s both}.x94cup{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 8px}.x94cup>span{font-size:56px;line-height:1;animation:x94c 1.1s cubic-bezier(.2,1.5,.4,1) both,x94g 2.6s ease-in-out 1.2s infinite}.x94cup>svg,.x94cup>div{animation:x94r .8s cubic-bezier(.2,.9,.2,1) .3s both}@keyframes x94l{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}@keyframes x94r{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}@keyframes x94v{from{opacity:0;transform:scale(0) rotate(-20deg)}to{opacity:1;transform:none}}@keyframes x94c{from{opacity:0;transform:translateY(-40px) scale(.3)}to{opacity:1;transform:none}}@keyframes x94g{0%,100%{filter:drop-shadow(0 0 6px #f0b42966)}50%{filter:drop-shadow(0 0 20px #f0b429dd)}}@media(max-height:430px){.x94vs{margin:2px 0 4px;gap:14px}.x94vs svg{width:56px;height:56px}.x94cup>span{font-size:38px}.x94cup svg{width:60px;height:60px}}@media(prefers-reduced-motion:reduce){.x94vs>div,.x94vs>span,.x94cup>*{animation:none!important}}"; document.head.appendChild(st) }
+
+{ const T=(q,p,t,r)=>({q,a:[p,t,r]});
+  X83B.derby={title:"Накануне дерби",topics:{
+    mood:T(["Дерби уже скоро. Как настраиваете команду?","Матч принципа. Что скажете игрокам перед выходом?","Что говорите команде накануне такого матча?"],["Скажу как есть: проигрывать нельзя, играем до конца.","Без лишних слов: выходим и берём три очка.","Задача одна, победа, и игроки это знают."],["Напомню ребятам, что за ними трибуны и мы играем вместе.","Хочу, чтобы они вышли спокойными и не боялись.","Поддержу каждого, чтобы настрой был общий."],["Играем по плану: дисциплина, меньше удалений, терпение.","Эмоции оставляем за дверью, играем по схеме.","Главное не поддаться на провокации и сыграть по расчёту."]),
+    rival:T(["Соперник уже что-то сказал в прессе. Ответите?","Тренер соперника дал резкое интервью. Что скажете?","Как относитесь к словам соперника перед матчем?"],["Отвечу на льду. Разговоры закончатся в день матча.","Сказанное услышали, ответим игрой.","Мне есть что сказать, но скажу после игры."],["Уважаю соперника, но сильнее будем мы.","Не хочу накалять: на льду всё решится честно.","Желаю хорошего матча и честной борьбы."],["Не буду комментировать: любое слово используют против нас.","Лишних слов не будет, подготовка важнее.","Отвечать нет смысла, это отвлекает от плана."]),
+    fans:T(["Болельщики ждут победы. Что им скажете?","Трибуны будут полными. Что передадите болельщикам?","Фанаты требуют отдачи. Что ответите?"],["Победа обязательна, команда это понимает.","Будем биться за каждую шайбу.","Обещаю не громкие слова, а честную игру до конца."],["Спасибо за поддержку: она нам очень важна.","Мы играем для вас и сделаем всё возможное.","Приходите громче, нам это нужно."],["Победу не обещаю, обещаю подготовленную команду.","Сделаем всё, чтобы оправдать ожидания, но на эмоциях одних не выиграть.","Результат не гарантирую, дисциплину гарантирую."]),
+    risk:T(["Будете ли рисковать составом ради такого матча?","Часть игроков не на пике. Выпустите их всё равно?","Кого поставите: проверенных или тех, кто в форме?"],["Играют лучшие, и точка.","Поставлю сильнейших, остальные в запасе.","Рисковать ради такого матча я готов."],["Посоветуюсь с игроками, как они себя чувствуют.","Выйдут те, кто хочет играть и здоров.","Не буду давить на тех, кто не готов."],["Составлю по форме и графику нагрузок, а не по именам.","Состав соберу по статистике и здоровью.","Лучше сыграть расчётливо, чем рисковать здоровьем ради эмоции."]),
+    history:T(["В прошлых встречах было всякое. Влияет ли это на вас?","Прошлые дерби бывали громкими. Что скажете?","Как относитесь к истории этого противостояния?"],["История для болельщиков, мы играем сегодняшний матч.","Прошлое не играет ни за нас, ни за них.","Мне важны очки, а не легенды."],["Это хорошая традиция, и мы рады быть её частью.","Уважаю людей, которые эту историю делали.","Приятно играть в таких матчах."],["Мы разобрали прошлые встречи: ошибки учтены.","Изучили, как играли раньше, и подготовили схему.","Статистика прошлых матчей основа подготовки."])
+  }};
+  X83B.staffc={title:"Разговор с главным тренером",topics:{
+    lines:T(["Вы вмешиваетесь в мои звенья. Мне нужна свобода в составе.","Я не понимаю, зачем вы меняете звенья через мою голову.","Звенья моя зона. Почему вы мне не доверяете?"],["Состав обсуждаем вместе, но за результат отвечаю я.","Я отвечаю за итог, поэтому имею право спрашивать.","Давай разделим зоны: ты ведёшь, я контролирую результат."],["Я тебе доверяю и хочу лишь понимать картину.","Ты прав: давай обсуждать до матча, а не после.","Ценю твою работу и не хочу мешать."],["Договоримся о правилах: что решаешь ты, что я.","Давай посмотрим цифры по звеньям и решим вместе.","Составим регламент: по таким вопросам советуюсь с тобой."]),
+    tact:T(["Вы требуете одно, а я вижу другое. Какая у нас тактика?","Нам нужна одна линия. Почему вы меняете акценты?","Нам надо определиться со стилем игры."],["Стиль выбираем один и держимся его весь сезон.","Скажу прямо: мне нужен результат, стиль подберём под людей.","Держись общей линии, лишнего не требую."],["Давай сядем и договоримся спокойно.","Хочу, чтобы тебе было комфортно в той схеме, которую мы выберем.","Мне важно твоё мнение, как ты видишь игру."],["Покажу цифры по игре: что работает, то и оставим.","Выберем стиль по статистике последних матчей.","Давай сравним два варианта по данным и выберем лучший."]),
+    load:T(["Игроки выжаты. Мне нужны выходные.","Нагрузки слишком большие, скоро начнутся травмы.","Нужен отдых, иначе команда не вытянет."],["Отдых дам, но после выигранных матчей.","Расписание плотное, потерпим. Результат важнее.","Если нужны выходные, докажи, что они помогут."],["Ты прав, людям нужно восстановиться. Давай дадим день.","Береги игроков, я за тебя в этом.","Спасибо, что говоришь честно. Разгрузим."],["Посмотрим на график травм и усталости, потом решим.","Составим план нагрузок по неделям.","Давай разберём календарь и найдём окна для отдыха."]),
+    money:T(["Мне не хватает бюджета на штаб и сборы.","Штаб просит больше денег, иначе будут уходить.","Мой ассистент ждёт повышения."],["Денег немного, делай с тем, что есть.","Хочешь денег, дай результат, и поговорим.","Сейчас не прибавлю, потолок давит."],["Понимаю. Давай найдём, что можно сделать.","Ценю людей, которые работают рядом с тобой.","Посмотрю, что можно выделить из бюджета."],["Покажи, что даст каждая прибавка, и я решу.","Давай пересчитаем бюджет и распределим.","Деньги выделю, если увижу окупаемость."]),
+    young:T(["Вы настаиваете на молодых, а мне нужен результат.","Почему я должен ставить молодых вместо ветеранов?","Молодёжь ещё не готова. Вы давите."],["Молодые играют, когда заслуживают, не раньше.","Мне нужны оба варианта: и результат, и рост молодых.","Давить не буду, но молодым шанс нужен."],["Я понимаю тебя. Давай давать шанс постепенно.","Молодые подрастут, а ветеранов мы ценим.","Верю в тебя и в твой подход."],["Дадим молодым минуты в матчах, где это безопасно.","Составим план ввода по играм и рейтингу.","Будем смотреть на рейтинг и форму, не на возраст."])
+  }};
+  X83B.refs={title:"Судейский скандал",topics:{
+    react:T(["В матче были спорные судейские решения. Что скажете?","Многие считают, что вас засудили. Вы согласны?","Судья назначил сомнительное удаление. Ваш комментарий?"],["Судейство было плохое, и лиге я скажу это прямо.","Были явные ошибки, молчать не буду.","Так судить нельзя, и это моё мнение."],["Судьи тоже люди и ошибаются. Раздувать не буду.","Уважаю судей, у них трудная работа.","Давайте не будем искать виноватых."],["Подам материалы в лигу и дождусь официального ответа.","Видео разберём и ответим по делу.","Публично молчу, но отправил запрос в судейский комитет."]),
+    protest:T(["Вы будете подавать протест?","Лига ждёт ваших действий. Что решили?","Подадите ли жалобу?"],["Подам, и пусть лига отвечает.","Протест будет, мы не уступим.","Либо ответ по делу, либо шум на всю лигу."],["Не хочу портить отношения с лигой.","Пока подожду: возможно, судьи сами признают ошибку.","Решим спокойно, без громких заявлений."],["Подам формальный запрос с видеоматериалами.","Соберём все эпизоды и подадим один документ.","Протест оформим юридически чисто, без эмоций."]),
+    team:T(["Игроки злы на судей. Как удержите их?","В раздевалке кипят эмоции. Что делаете?","Игроки готовы выступить публично. Остановите их?"],["Скажу: не выступать. Кто нарушит, ответит.","Раздевалка должна молчать, это моё требование.","Эмоции оставьте в раздевалке."],["Поговорю с каждым: нужно выдохнуть.","Скажу ребятам, что я на их стороне, но шума не надо.","Понимаю злость, давайте пройдём это вместе."],["Все заявления проходят через пресс-службу.","Составлю единую позицию клуба, остальным молчать.","Разберёмся, что можно говорить, а что нет."]),
+    fans:T(["Болельщики в соцсетях требуют ответа. Что им скажете?","Трибуны кричат про заговор. Как отреагируете?","Фанаты возмущены. Вы с ними?"],["Я с командой, и мы это так не оставим.","Скажу честно: судейство было плохим, и я это подтверждаю.","Фанаты правы в своей злости."],["Спасибо за поддержку, мы чувствуем вас.","Мы вместе и это главное.","Не отчаивайтесь: мы сильнее, чем эти решения."],["Не хочу раздувать заговор: опубликуем факты.","Клуб выступит официально, без эмоций.","Фактам нужно время, эмоциям нет."]),
+    fine:T(["Лига может оштрафовать за критику судей. Готовы?","За такие слова наказывают. Вы понимаете?","Критика судей может дорого обойтись клубу."],["Штраф так штраф, правда дороже.","Я готов отвечать за свои слова.","Если нужно платить, заплатим."],["Не хочу подставлять клуб, поэтому осторожнее.","Понимаю риск и постараюсь сказать мягко.","Я не хочу, чтобы клуб страдал из-за меня."],["Все слова юристы проверят заранее.","Ничего лишнего: только факты и документы.","Буду говорить так, чтобы штрафа не было."])
+  }};
+  X83B.ret={title:"Разговор с бывшим игроком",topics:{
+    back:T(["Я хочу вернуться. Мне здесь было хорошо.","Скажу честно: скучаю по клубу. Есть ли место?","Хочу доиграть карьеру там, где мне было хорошо."],["Место есть, если сильнее соперников по составу.","Рассмотрю, но без скидок: докажи форму.","Условия простые: играешь хорошо, остаёшься."],["Рады тебя видеть, ты нам не чужой.","Дверь для тебя открыта.","Мы тебя помним и ценим."],["Посмотрим на цифры и форму, потом решим.","Оценим по рейтингу и бюджету.","Решим по составу и контракту."]),
+    pay:T(["Какую зарплату мне предложите?","Хочу не меньше прежнего.","Деньги не главное, но уважение к опыту нужно."],["Платим по рейтингу, как всем.","Разумная цифра, но без переплат.","Опыт ценю, но потолок общий для всех."],["Договоримся по-человечески, ты нам не чужой.","Предложу достойно, без обид.","Поговорим спокойно, найдём вариант."],["Сначала цифры: что даёт игрок, столько и платим.","Прикину по рейтингу и бюджету и назову сумму.","Рассчитаю по твоей игре и потолку."]),
+    role:T(["Какая роль меня ждёт?","Хочу играть в первых звеньях.","Я готов помогать молодым и играть где нужно."],["Роль зависит от формы, место отбирают игрой.","Первые звенья занимают сильнейшие, это просто.","Поставлю туда, где ты нужнее."],["Мы тебя ценим и найдём роль, где ты будешь счастлив.","Твой опыт важен для молодых.","Хочется, чтобы ты чувствовал себя дома."],["Посмотрим на схему звеньев и подберём роль.","Роль определим по рейтингу и позиции.","Расставлю по необходимости, но без обещаний."]),
+    past:T(["В прошлый раз я ушёл не по-хорошему. Помните?","Говорят, я ушёл со скандалом. Это забыто?","Меня отпустили слишком рано, но обиды нет."],["Прошлое оставим в прошлом.","Ушёл так ушёл, смотрим вперёд.","Я не злопамятный, но скидок не будет."],["Забыто, мы все люди и ошибаемся.","Рады, что обид нет.","Главное, что ты хочешь вернуться."],["Решение зависит от того, что ты даёшь сейчас.","История не важна, важны цифры.","Взвешу прошлое и настоящее трезво."]),
+    mates:T(["Что скажут новички и ветераны, если я вернусь?","Как команда отнесётся ко мне?","Боюсь, моё возвращение вызовет вопросы."],["Скажу команде как есть: ты вернулся, работай.","Команда примет, если ты будешь работать.","Вопросы решим по ходу."],["Поговорю с ребятами, они тебя поддержат.","Тебя здесь помнят хорошо.","Мы всё сделаем, чтобы ты влился."],["Заранее объясню команде причины и план.","Посмотрим на раздевалку и подготовим почву.","Сначала подготовлю людей, потом объявлю."])
+  }};
+}
+const X94K={derby:"Накануне дерби",staffc:"Главный тренер недоволен",refs:"Судейский скандал",ret:"Бывший игрок хочет вернуться"};
+function x94sit(){
+  if(!S||!S.teams||S.po||S.phase) return;
+  S.sit94=(S.sit94||[]).filter(q=>q.s===S.season&&(q.k!=="derby"||q.round===S.round));
+  S.sf94??={};
+  const g=nextGame();
+  if(g&&derby(g)){ const key="d"+S.season+"_"+S.round;
+    if(!S.sf94[key]){ S.sf94[key]=1; const opp=g[0]===S.me?g[1]:g[0];
+      S.sit94.push({k:"derby",ref:opp,s:S.season,round:S.round,t:"Накануне дерби: "+S.teams[opp].name});
+      x82push({kick:"Дерби",t:"Скоро дерби",b:["Следующий матч принципиальный, с "+S.teams[opp].name+". Журналисты ждут твоих слов, команда ждёт тона.","Разговор перед матчем открывается во вкладке «Менеджер»."],go:"mgr83",gon:"К разговору",vs:[S.me,opp]}) } }
+  const gm=S.games||0;
+  if(gm>=12&&gm<=60){
+    if(!S.sf94["h"+S.season]&&R()<.025){ S.sf94["h"+S.season]=1;
+      S.sit94.push({k:"staffc",ref:0,s:S.season,t:"Главный тренер недоволен"});
+      x82push({kick:"Штаб",t:"Главный тренер просит разговора",b:["Тренер говорит, что ему тесно в рамках, которые ты задал. Лучше поговорить, пока недовольство не дошло до раздевалки."],go:"mgr83",gon:"К разговору"}) }
+    if(!S.sf94["r"+S.season]&&R()<.025){ S.sf94["r"+S.season]=1;
+      S.sit94.push({k:"refs",ref:0,s:S.season,t:"Шум вокруг судейства"});
+      x82push({kick:"Судьи",t:"Шум вокруг судейства",b:["В последних матчах обсуждают спорные решения судей против твоей команды. Журналисты просят комментарий, болельщики кипят."],go:"mgr83",gon:"К разговору"}) }
+  }
+}
+{ const _f=finishRound; finishRound=function(){ const r=_f.apply(this,arguments); try{ x94sit() }catch(e){ console.error("x94sit",e) } return r } }
+function x94note(p){ if(!S||!p||!p.n) return; S.ex94??=[]; if(S.ex94.some(x=>x.id===p.id)) return; S.ex94.push({id:p.id,n:p.n,ovr:p.ovr,s:S.season}); S.ex94=S.ex94.slice(-14) }
+{ const _r=release; release=function(p){ try{ x94note(p) }catch(e){} return _r.apply(this,arguments) } }
+{ const _o=offseason; offseason=function(){
+    let before=[]; try{ before=roster(me()).map(p=>p) }catch(e){}
+    const r=_o.apply(this,arguments);
+    try{ const now=new Set(roster(me()).map(p=>p.id)); before.forEach(p=>{ if(!now.has(p.id)&&p.age<=38&&p.ovr>=70) x94note(p) });
+      S.sit94=(S.sit94||[]).filter(q=>q.s===S.season);
+      const ex=(S.ex94||[]).filter(x=>x.s<S.season&&!x.off), cand=ex.map(x=>({x,p:(S.fa||[]).find(f=>f.id===x.id)})).filter(c=>c.p&&c.p.ovr>=72).sort((a,b)=>b.p.ovr-a.p.ovr)[0];
+      if(cand&&R()<.5&&!S.sit94.some(q=>q.k==="ret")){ cand.x.off=1;
+        S.sit94.push({k:"ret",ref:cand.p.id,s:S.season,t:"Бывший игрок хочет вернуться: "+cand.p.n});
+        x82push({kick:"Рынок",t:cand.p.n+" хочет вернуться",b:["Игрок, который уже играл за твой клуб, сейчас свободен и не скрывает, что хотел бы вернуться. Он просит разговора.","Разговор откроется во вкладке «Менеджер»."],go:"mgr83",gon:"К разговору"}) }
+    }catch(e){ console.error("x94ret",e) }
+    return r } }
+{ const _v=VIEWS.mgr83; VIEWS.mgr83=function(){ let h=_v.apply(this,arguments);
+    try{ if(typeof D83!=="undefined"&&D83) return h; const l=S.sit94||[]; if(!l.length) return h;
+      return "<div class='card'><h2>Ситуации, требующие разговора</h2><p class='mute'>Эти разговоры появились по ходу сезона. Они доступны до конца сезона, дерби только до матча.</p>"+l.map((q,i)=>"<div class='x76r'><span><b>"+q.t+"</b><small>"+(X94K[q.k]||"")+"</small></span><span class='x76b'><button data-a='x94talk' data-i='"+i+"'>Поговорить</button></span></div>").join("")+"</div>"+h }catch(e){} return h } }
+{ const _c=managerClick; managerClick=function(a,i,data){
+    if(a==="x94talk"){ const q=(S.sit94||[])[+i];
+      if(q){ let ref=q.ref;
+        if(q.k==="ret"){ ref=(S.fa||[]).find(p=>p.id===q.ref); if(!ref){ S.sit94.splice(+i,1); warn="Игрока уже нет на рынке."; render(); return true } }
+        S.sit94.splice(+i,1); x83start(q.k,ref) }
+      render(); return true }
+    return _c.apply(this,arguments) } }
+
 </script>
 <script>
 /* Слой мини-приложения Telegram. Вне Telegram ничего не делает. */
@@ -15130,9 +15538,10 @@ html.tg #x36m>*{max-height:calc(100vh - var(--tgtop,0px) - 16px)!important}
     const K="ice-ym-ok"; if(localStorage.getItem(K)) return;
     const d=document.createElement("div"); d.id="ymnote";
     d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;z-index:60;display:flex;gap:12px;align-items:center;background:#101a30;color:#cfe6ff;border:1px solid #2a4a74;border-radius:12px;padding:10px 12px;font:500 12px/1.4 sans-serif;box-shadow:0 8px 24px #0008";
+    try{ if(matchMedia("(orientation:landscape) and (max-height:520px)").matches) { d.style.bottom="calc(8px + env(safe-area-inset-bottom,0px))"; d.style.left="8px"; d.style.right="auto"; d.style.maxWidth="330px"; d.style.margin="0"; d.style.fontSize="12px"; d.style.padding="6px 8px" } }catch(e){}
     d.innerHTML='<span style="flex:1">Игра считает обезличенную статистику посещений через Яндекс Метрику.</span><button type="button" style="flex:0 0 auto;background:#7fd4ff;color:#04101f;border:0;border-radius:8px;padding:8px 14px;font-weight:700">Понятно</button>';
     d.querySelector("button").onclick=()=>{localStorage.setItem(K,"1");d.remove()};
-    document.body.appendChild(d);
+    document.body.appendChild(d); setTimeout(()=>{try{d.remove()}catch(e){}},8000);
     /* не закрываем кнопки открытых окон */
     const st=document.createElement("style"); st.textContent="body:has(.over) #ymnote{display:none!important}"; document.head.appendChild(st);
   }
