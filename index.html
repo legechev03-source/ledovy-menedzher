@@ -8768,7 +8768,7 @@ function x29card(){
   const note=cur!=="off"&&TRACKS[cur]&&TRACKS[cur].note?`<p class="mute">Сейчас: ${X29NAME[cur]}${TRACKS[cur].note?", "+TRACKS[cur].note:""}.</p>`:"";
   const vols=X29VOL.map(([k,n,d])=>`<div class="x29v"><span>${n}</span><button data-a="x29v" data-i="${k}:-">−</button><b>${x29pct(k,d)}</b><button data-a="x29v" data-i="${k}:+">+</button></div>`).join("");
   return `<div class="card"><h2>Музыка и звук</h2>
-  <p class="mute">Музыку и шум трибун игра синтезирует сама, готовых файлов нет. Так работает без интернета и без вопросов по правам.</p>
+  <p class="mute">Песни лежат в папке music (Pixabay, свободная лицензия). Остальные мелодии и шум трибун игра синтезирует сама.</p>
   <div class="x60trk">${trk}</div><div class="x60note">${note}</div>
   <div class="row x60ctl"><button data-a="x29loop" class="${snd.loop!==false?"on":""}">Плейлист по кругу: ${snd.loop!==false?"вкл":"выкл"}</button><button data-a="x29next">Следующий трек</button></div>
   <div class="lbl">Громкость</div>${vols}
@@ -16699,6 +16699,34 @@ html body span.x101p{display:inline!important;border:0!important;background:none
 
 /* ===== x104 (20.12): правка состава Авангарда по отметкам пользователя ===== */
 { const _r=render; render=function(){ try{ if(S&&S.farm&&!S.x104&&me().name==="Авангард"){ S.x104=1; S.farm=S.farm.filter(p=>!/^А\.\s?(Добровольский|Подгорный)$/.test(p.n)) } }catch(e){console.error("x104",e)} return _r.apply(this,arguments) } } /*private*/
+
+/* ===== x105 (20.12): настоящие треки из папки music; в VK (один файл) их нет ===== */
+if(!window.__VK){
+  const X105=[["f1","Эпичный рок","motivation-epic-rock"],["f2","Спортивный драйв","energetic-action-sport"],["f3","Качалка","gym-songs"],["f4","Решающее время","fin-time"],["f5","Мощный бит","viral-impact"],["f6","Металл","powerful-metal"],
+    ["f7","Хип-хоп: свежий день","hip-hop-fresh-day"],
+    ["f8","Хип-хоп: эпичный","epic-hip-hop-sport"],
+    ["f9","Спорт-бит","sport-music"],
+    ["f10","Городской бит","urban-hip-hop"],
+    ["f11","Хип-хоп: улица","hip-hop-street"],
+    ["f12","Хип-хоп: кач","hip-hop-swing"]];
+  const file=k=>X105.find(x=>x[0]===k);
+  const au=new Audio(); au.preload="none"; window.x105au=au;
+  X105.forEach(x=>{ X29NAME[x[0]]=x[1] }); X29LIST.unshift(...X105.map(x=>x[0]));
+  if(!snd.x105){ snd.x105=1; snd.track="f1"; saveSnd() }
+  const want=()=>snd.on&&snd.music&&!M&&file(snd.track);
+  const halt=()=>{ if(!au.paused) au.pause() };
+  const go=()=>{ const t=want(); if(!t) return halt();
+    if(au.dataset.k!==t[0]){ au.dataset.k=t[0]; au.src="music/"+t[2]+".mp3" }
+    au.loop=snd.loop===false; au.volume=Math.max(0,Math.min(1,.4*(snd.mvol??1)));
+    if(au.paused&&!document.hidden) au.play().catch(()=>{}) };
+  au.addEventListener("ended",()=>{ const i=X105.findIndex(x=>x[0]===snd.track); if(i<0) return; snd.track=X105[(i+1)%X105.length][0]; saveSnd(); go(); try{ if(tab==="settings") render() }catch(e){} });
+  au.addEventListener("error",()=>{ if(!file(snd.track)) return; snd.track="arena"; saveSnd(); au.dataset.k=""; music() });
+  { const _m=music; music=function(){ if(file(snd.track)){ if(musicTimer){ clearInterval(musicTimer); musicTimer=null } return go() } halt(); return _m.apply(this,arguments) } }
+  { const _s=stopMusic; stopMusic=function(){ halt(); return _s.apply(this,arguments) } }
+  setInterval(()=>{ try{ if(want()) go(); else halt() }catch(e){} },400);
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) halt() });
+  ["pointerdown","keydown"].forEach(n=>document.addEventListener(n,()=>{ try{ if(want()) go() }catch(e){} },true));
+}
 </script>
 <script>
 /* Слой мини-приложения Telegram. Вне Telegram ничего не делает. */
